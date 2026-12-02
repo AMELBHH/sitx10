@@ -1,0 +1,16 @@
+export const companyProfileJson = (overrides: Record<string, unknown> = {}) => ({
+  id: 1,
+  businessType: 'registeredBusiness',
+  firstName: 'Amal',
+  lastName: 'Test',
+  idNumber: 'ID1',
+  role: 'companyOwner',
+  companyName: 'X10',
+  wilaya: '16',
+  address: 'Alger',
+  activityAreas: ['cafes'],
+  phone: '0551234567',
+  profileImageUrl: '',
+  verificationStatus: 'draft',
+  ...overrides,
+})

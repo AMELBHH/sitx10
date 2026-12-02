@@ -1,0 +1,191 @@
+:root {
+  --v-font-body: 'Cairo', sans-serif;
+  --v-font-heading: 'Cairo', sans-serif;
+  --x10-motion-press: 90ms;
+  --x10-motion-release: 160ms;
+  --x10-motion-fast: 180ms;
+  --x10-motion-page: 260ms;
+  --x10-motion-theme: 250ms;
+  --x10-ease-enter: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --x10-ease-exit: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --x10-ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+html,
+body {
+  font-family: 'Cairo', sans-serif;
+}
+
+.v-application {
+  transition: background-color var(--x10-motion-theme) var(--x10-ease-enter);
+}
+
+::selection {
+  background: rgba(var(--v-theme-primary), 0.3);
+}
+
+.bg-gold-gradient {
+  background-image: linear-gradient(
+    to bottom right,
+    rgb(var(--v-gold-gradient-1)),
+    rgb(var(--v-gold-gradient-2)),
+    rgb(var(--v-gold-gradient-3))
+  );
+}
+
+[dir='rtl'] .bg-gold-gradient {
+  background-image: linear-gradient(
+    to bottom left,
+    rgb(var(--v-gold-gradient-1)),
+    rgb(var(--v-gold-gradient-2)),
+    rgb(var(--v-gold-gradient-3))
+  );
+}
+
+.x10-press,
+.v-btn--variant-flat:not(.v-btn--icon),
+.v-btn--variant-outlined:not(.v-btn--icon) {
+  transition: transform var(--x10-motion-release) var(--x10-ease-spring);
+}
+
+.x10-press:active:not(:disabled),
+.v-btn--variant-flat:not(.v-btn--icon, .v-btn--disabled, .v-btn--loading):active,
+.v-btn--variant-outlined:not(.v-btn--icon, .v-btn--disabled, .v-btn--loading):active {
+  transform: scale(0.96);
+  transition: transform var(--x10-motion-press) ease-out;
+}
+
+.v-btn--disabled.v-btn--variant-flat.bg-secondary {
+  background: color-mix(in srgb, rgb(var(--v-theme-secondary)) 40%, transparent);
+  color: color-mix(in srgb, rgb(var(--v-theme-on-secondary)) 70%, transparent);
+}
+
+.v-btn--disabled.v-btn--variant-flat.bg-secondary .v-btn__overlay {
+  opacity: 0;
+}
+
+.x10-skeleton {
+  background-color: rgb(var(--v-theme-surface-highest));
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--v-theme-surface)) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: x10-shimmer 1.5s linear infinite;
+}
+
+@keyframes x10-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.v-field--variant-outlined:not(.v-field--focused, .v-field--error) .v-field__outline {
+  --v-field-border-opacity: 1;
+  color: rgb(var(--v-theme-border));
+}
+
+.v-field:not(.v-field--focused, .v-field--error) .v-field-label {
+  color: rgb(var(--v-theme-ink-secondary));
+  opacity: 1;
+}
+
+.x10-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.x10-page-enter-active {
+  transition:
+    opacity var(--x10-motion-page) var(--x10-ease-enter),
+    transform var(--x10-motion-page) var(--x10-ease-enter);
+}
+
+.x10-page-leave-active {
+  transition: opacity var(--x10-motion-press) var(--x10-ease-exit);
+}
+
+.x10-page-enter-from {
+  opacity: 0;
+  transform: translateX(12%);
+}
+
+[dir='rtl'] .x10-page-enter-from {
+  transform: translateX(-12%);
+}
+
+.x10-page-leave-to {
+  opacity: 0;
+}
+
+.x10-ltr input,
+.x10-ltr textarea {
+  direction: ltr;
+  text-align: left;
+}
+
+.x10-content {
+  width: 100%;
+  max-width: 640px;
+}
+
+.x10-drag-handle {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgb(var(--v-theme-border-strong));
+}
+
+.x10-fast-switcher {
+  display: grid;
+  align-items: start;
+}
+
+.x10-fast-switcher > * {
+  grid-area: 1 / 1;
+}
+
+.x10-fast-enter-active {
+  transition:
+    opacity var(--x10-motion-fast) var(--x10-ease-enter),
+    transform var(--x10-motion-fast) var(--x10-ease-enter);
+}
+
+.x10-fast-leave-active {
+  transition:
+    opacity var(--x10-motion-press) var(--x10-ease-exit),
+    transform var(--x10-motion-press) var(--x10-ease-exit);
+}
+
+.x10-fast-enter-from,
+.x10-fast-leave-to {
+  opacity: 0;
+  transform: translateX(5%);
+}
+
+[dir='rtl'] .x10-fast-enter-from,
+[dir='rtl'] .x10-fast-leave-to {
+  transform: translateX(-5%);
+}
+
+.text-weight-extrabold {
+  font-weight: 800 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
