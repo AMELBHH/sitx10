@@ -5,7 +5,7 @@ import type { Result } from '~/core/utils/result'
 import type { AuthService } from '~/features/auth/services/auth.service'
 import type { AuthSession } from '~/features/auth/types/auth.types'
 
-export const SELECTABLE_ROLES: readonly Role[] = ['contentCreator', 'brand']
+export const SELECTABLE_ROLES: readonly Role[] = ['contentCreator', 'brand', 'freelancer']
 
 const NOT_SELECTABLE = 'Role is not selectable at registration'
 

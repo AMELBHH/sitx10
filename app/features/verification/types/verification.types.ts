@@ -8,6 +8,7 @@ export const PAYMENT_STATUSES = ['submitted', 'approved', 'rejected', 'unknown']
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
 
 export const COMPANY_CONTEXT = 'companyProfile'
+export const FREELANCER_CONTEXT = 'freelancerRegistration'
 
 export type VerificationNotice = {
   readonly id: number
@@ -149,6 +150,8 @@ export type Correction =
     }
 
 export const isCompanyTarget = (target: { readonly context: string }) => target.context === COMPANY_CONTEXT
+
+export const isFreelancerTarget = (target: { readonly context: string }) => target.context === FREELANCER_CONTEXT
 
 export const correctionFor = (overview: VerificationOverview, notice: VerificationNotice): CorrectionTarget | null => {
   if (notice.field === null) {

@@ -10,7 +10,7 @@ import {
   paymentsSchema,
   unlocksSchema,
 } from '~/features/verification/services/verification.schemas'
-import { isCompanyTarget } from '~/features/verification/types/verification.types'
+import { isCompanyTarget, isFreelancerTarget } from '~/features/verification/types/verification.types'
 import type {
   CallCredentials,
   Correction,
@@ -30,6 +30,31 @@ const form = (fields: Record<string, string | Blob>) => {
 }
 
 export type VerificationService = ReturnType<typeof createVerificationService>
+
+const correctionUrls = (target: CorrectionTarget, id: number) => {
+  if (isCompanyTarget(target)) {
+    return {
+      profile: ApiEndpoints.companyProfile,
+      image: ApiEndpoints.companyImage,
+      documents: ApiEndpoints.companyDocuments,
+      financialReplace: ApiEndpoints.companyFinancialReplace,
+    }
+  }
+  if (isFreelancerTarget(target)) {
+    return {
+      profile: ApiEndpoints.freelancerRegistration(id),
+      image: ApiEndpoints.freelancerProfileImage(id),
+      documents: ApiEndpoints.freelancerDocuments(id),
+      financialReplace: ApiEndpoints.freelancerFinancialReplace(id),
+    }
+  }
+  return {
+    profile: ApiEndpoints.registration(id),
+    image: ApiEndpoints.profileImage(id),
+    documents: ApiEndpoints.documents(id),
+    financialReplace: ApiEndpoints.financialReplace(id),
+  }
+}
 
 export const createVerificationService = (api: ApiClient) => ({
   loadOverview: (): Promise<Result<VerificationOverview>> =>
@@ -58,21 +83,21 @@ export const createVerificationService = (api: ApiClient) => ({
 
   submitCorrection: (target: CorrectionTarget, correction: Correction): Promise<Result<void>> =>
     guard(async () => {
-      const company = isCompanyTarget(target)
       const id = target.contextId
+      const urls = correctionUrls(target, id)
       switch (correction.kind) {
         case 'value':
-          await api.patch(company ? ApiEndpoints.companyProfile : ApiEndpoints.registration(id), {
+          await api.patch(urls.profile, {
             body: { [target.field]: correction.value },
           })
           return
         case 'photo':
-          await api.put(company ? ApiEndpoints.companyImage : ApiEndpoints.profileImage(id), {
+          await api.put(urls.image, {
             body: form({ image: correction.image }),
           })
           return
         case 'document':
-          await api.post(company ? ApiEndpoints.companyDocuments : ApiEndpoints.documents(id), {
+          await api.post(urls.documents, {
             body: form({ type: correction.type, file: correction.file }),
           })
           return
@@ -80,7 +105,7 @@ export const createVerificationService = (api: ApiClient) => ({
           await api.post(ApiEndpoints.socialAccounts(id), { body: { url: correction.url } })
           return
         case 'financialAccount':
-          await api.post(company ? ApiEndpoints.companyFinancialReplace : ApiEndpoints.financialReplace(id), {
+          await api.post(urls.financialReplace, {
             body: form({
               institutionName: correction.institution,
               accountNumber: correction.accountNumber,

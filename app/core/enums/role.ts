@@ -1,6 +1,6 @@
 import { fromApi } from '~/core/enums/from-api'
 
-export const ROLES = ['contentCreator', 'brand', 'management', 'unknown'] as const
+export const ROLES = ['contentCreator', 'brand', 'freelancer', 'management', 'unknown'] as const
 export type Role = (typeof ROLES)[number]
 
 export const ROLE_STATES = ['active', 'pendingApproval', 'suspended', 'revoked', 'unknown'] as const

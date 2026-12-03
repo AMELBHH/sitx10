@@ -16,6 +16,7 @@ definePageMeta({ public: true })
 const OPTIONS: Readonly<Record<string, { title: string; description: string; icon: string; color: string }>> = {
   brand: { title: 'brandOrCompany', description: 'brandOrCompanyDesc', icon: mdiBriefcase, color: 'accent' },
   contentCreator: { title: 'contentCreator', description: 'contentCreatorDesc', icon: mdiCreation, color: 'primary' },
+  freelancer: { title: 'freelancer', description: 'freelancerDesc', icon: mdiLaptop, color: 'info' },
 }
 
 const auth = useAuthStore()
@@ -79,15 +80,6 @@ useAuthListener(['selectRole'], () => {
         :selected="selected === option.role"
         :disabled="isLoading"
         @select="select(option.role)"
-      />
-      <AppChoiceCard
-        :title="$t('freelancer')"
-        :description="$t('freelancerDesc')"
-        :icon="mdiLaptop"
-        color="info"
-        :badge="$t('comingSoon')"
-        :selected="false"
-        disabled
       />
     </div>
     <template #bottom>

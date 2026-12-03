@@ -3,6 +3,8 @@ const registration = (id: number) => `${registrations}${id}/`
 const socialAccount = (id: number) => `/influencers/social-accounts/${id}/`
 const financialAccounts = (registrationId: number) => `${registration(registrationId)}financial-accounts/`
 const companyFinancialAccounts = '/companies/profile/financial-accounts/'
+const freelancerRegistrations = '/freelancers/registrations/'
+const freelancerRegistration = (id: number) => `${freelancerRegistrations}${id}/`
 
 export const ApiEndpoints = {
   register: '/auth/register/',
@@ -61,5 +63,19 @@ export const ApiEndpoints = {
   legalPending: '/support/legal/pending/',
   legalAccept: '/support/legal/accept/',
   categories: '/catalog/categories/',
+  freelanceDomains: '/catalog/freelance-domains/',
+
+  freelancerRegistrations,
+  freelancerRegistration,
+  freelancerSubmit: (id: number) => `${freelancerRegistration(id)}submit/`,
+  freelancerProfileImage: (id: number) => `${freelancerRegistration(id)}profile-image/`,
+  freelancerDocuments: (id: number) => `${freelancerRegistration(id)}documents/`,
+  freelancerDocument: (id: number) => `/freelancers/documents/${id}/`,
+  freelancerFinancialAccounts: (id: number) => `${freelancerRegistration(id)}financial-accounts/`,
+  freelancerFinancialRead: (id: number) => `${freelancerRegistration(id)}financial-accounts/read/`,
+  freelancerFinancialReplace: (id: number) => `${freelancerRegistration(id)}financial-accounts/replace/`,
+  freelancerFinancialAccount: (id: number) => `/freelancers/financial-accounts/${id}/`,
+  freelancerPortfolio: (id: number) => `${freelancerRegistration(id)}portfolio/`,
+  freelancerPortfolioItem: (id: number) => `/freelancers/portfolio/${id}/`,
   editRequests: '/verification/edit-requests/',
 } as const
