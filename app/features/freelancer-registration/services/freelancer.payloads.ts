@@ -19,6 +19,7 @@ export const sectionPayload = (section: FreelancerSection): Record<string, unkno
         displayName: section.displayName,
         hasLegalDocument: section.hasLegalDocument,
         wilaya: section.wilaya,
+        address: section.address,
       }
     case 'specialties':
       return { domains: section.domains.map((item) => ({ domain: item.domain, branches: item.branches })) }

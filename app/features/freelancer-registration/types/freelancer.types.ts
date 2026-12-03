@@ -67,6 +67,7 @@ export type PersonalInfo = {
   readonly displayName: string
   readonly hasLegalDocument: boolean | null
   readonly wilaya: string
+  readonly address: string
 }
 
 export type SpecialtiesInfo = { readonly kind: 'specialties'; readonly domains: readonly DomainChoice[] }

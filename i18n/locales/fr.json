@@ -931,7 +931,7 @@
   "flDisplayName": "Nom du compte (nom d'utilisateur affiché sur la plateforme)",
   "flLegalQuestion": "Avez-vous un document légal pour exercer votre activité ?",
   "flLegalDocument": "Document légal de l'activité",
-  "flHqWilaya": "Siège de l'activité : choisissez la wilaya",
+  "flHqTitle": "Adresse du siège de l'activité",
   "flPhotoTitle": "Photo de profil",
   "flPhotoSubtitle": "Ajoutez une photo ou le logo de l'entreprise",
   "flDomainsTitle": "Domaines",

@@ -7,7 +7,7 @@ import { parseIdentityFront } from '~/core/ocr/identity-front-parser'
 import { parsePassport } from '~/core/ocr/passport-parser'
 import { distance, fuzzyEquals } from '~/core/ocr/ocr-text-tools'
 
-const visual = (text: string) => Array.from(text).reverse().join('').replace(/\d+/g, (run) => Array.from(run).reverse().join(''))
+const visual = (text: string) => Array.from(text).reverse().join('').replace(/[\d٠-٩]+/g, (run) => Array.from(run).reverse().join(''))
 
 describe('ocr text tools', () => {
   it('measures edit distance and fuzzy labels', () => {
@@ -23,6 +23,10 @@ describe('ocr text tools', () => {
       'اللقب: بن علي',
     ])
     expect(toReadingOrder([visual('أحمد')])).toEqual(['أحمد'])
+  })
+
+  it('reads arabic-indic digits in reading order', () => {
+    expect(toReadingOrder([visual('رقم ١٠٩٩٥٠١٢٣٤٥٦٧٨٩٠١٢')])).toEqual(['رقم 109950123456789012'])
   })
 })
 
@@ -49,6 +53,15 @@ describe('identity parsers', () => {
     expect(reading.birthDate?.getFullYear()).toBe(1995)
   })
 
+  it('finds the national number beside stray digits', () => {
+    const nationalId = (line: string) => parseIdentityFront(['بطاقة التعريف الوطنية', 'اللقب: بن علي', 'الاسم: أمال', line]).nationalId
+
+    expect(nationalId('رقم التعريف الgط1ى: 109950123456789012')).toBe('109950123456789012')
+    expect(nationalId('رقم التعريف الوطني 109950123456789012 123456789')).toBe('109950123456789012')
+    expect(nationalId('رقم التعريف الوطني 1099 5012 3456 7890 12')).toBe('109950123456789012')
+    expect(nationalId('رقم التعريف الوطني 199919001991123/55 1')).toBe('')
+  })
+
   it('reads names from the back and the machine zone', () => {
     expect(parseIdentityBack(['Nom: BENALI', 'Prénoms: AMEL', 'SARA'])).toMatchObject({ lastName: 'BENALI', firstName: 'AMEL SARA' })
     expect(parseIdentityBack(['IDDZA1234567<<<<', 'BENALI<<AMEL<<<<<<'])).toMatchObject({ lastName: 'BENALI', firstName: 'AMEL' })
@@ -71,6 +84,30 @@ describe('identity parsers', () => {
 
     expect(reading).toMatchObject({ lastName: 'BENALI', firstName: 'AMEL', idNumber: '123456789', birthPlace: 'ALGER' })
     expect(reading.birthDate?.getMonth()).toBe(2)
+  })
+
+  it('reads the passport place of birth beside arabic noise', () => {
+    const zone = ['P<DZABENALI<<AMEL<<<<<<<<<<<<<<<<<<<<<<<<<<<<', '1234567890DZA9503127F3001014<<<<<<<<<<<<<<06']
+    const stacked = parsePassport([
+      'Nom / Surname wlll',
+      'BENALI ule MH',
+      'Prénoms / Given names pull',
+      'AMEL (Loi',
+      'Lieu de naissance / Place of birth atlall gla',
+      'BAB EL OUED Salgll aly',
+      'Date de délivrance / Date of issue Jang ali',
+      '01 JAN 2020',
+      ...zone,
+    ])
+    const inline = parsePassport([
+      'Nom / Surname BENALI EU leg',
+      'Lieu de naissance / Place of birth BAB EL OUED allinll glan (Salgll aly',
+      'Autorité / Authority DAIRA DE BAB EL OUED «Salgll JL Ail',
+      ...zone,
+    ])
+
+    expect(stacked).toMatchObject({ lastName: 'BENALI', firstName: 'AMEL', birthPlace: 'BAB EL OUED' })
+    expect(inline).toMatchObject({ lastName: 'BENALI', birthPlace: 'BAB EL OUED' })
   })
 })
 

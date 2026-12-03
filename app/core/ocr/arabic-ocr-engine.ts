@@ -1,4 +1,4 @@
-import { cleanLines } from '~/core/utils/arabic-text'
+import { cleanLines, westernDigits } from '~/core/utils/arabic-text'
 
 type Engine = { readonly predict: (image: Blob) => Promise<readonly { readonly items: readonly { readonly text: string }[] }[]> }
 
@@ -33,7 +33,7 @@ const ensureEngine = () => {
 
 export const toReadingOrder = (texts: readonly string[]) => {
   const reversed = Array.from(texts.join('\n')).reverse().join('').replace(LAM_ALEF_SWAPS, 'ل$1')
-  return cleanLines(reversed.split('\n'))
+  return cleanLines(westernDigits(reversed).split('\n'))
 }
 
 export const recognizeArabicLines = async (image: Blob): Promise<string[]> => {

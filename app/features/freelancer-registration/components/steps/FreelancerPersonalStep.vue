@@ -15,7 +15,7 @@ import { useFreelancerStore } from '~/features/freelancer-registration/stores/fr
 import type { FreelancerDocumentType } from '~/features/freelancer-registration/types/freelancer.types'
 import { NATIONAL_ID_LENGTH } from '~/features/influencer-registration/registration.catalog'
 
-const FIELDS = ['firstName', 'lastName', 'nationalId', 'birthDate', 'birthPlace', 'displayName', 'hasLegalDocument', 'wilaya'] as const
+const FIELDS = ['firstName', 'lastName', 'nationalId', 'birthDate', 'birthPlace', 'displayName', 'hasLegalDocument', 'wilaya', 'address'] as const
 
 const freelancer = useFreelancerStore()
 const rules = useRules()
@@ -34,6 +34,7 @@ const birthPlace = ref(seed?.birthPlace ?? '')
 const displayName = ref(seed?.displayName ?? '')
 const hasLegalDocument = ref<boolean | null>(seed?.hasLegalDocument ?? null)
 const wilaya = ref<string | null>(seed?.wilaya || null)
+const address = ref(seed?.address ?? '')
 const showErrors = ref(false)
 const identity = ref<IdentityKind>(freelancer.documentOf('passport') !== null && !freelancer.hasIdCard ? 'passport' : 'idCard')
 
@@ -128,9 +129,9 @@ const submit = async () => {
     && birthDate.value !== null
     && hasLegalDocument.value !== null
     && !legalMissing.value
-    && wilaya.value !== null
+    && (hasLegalDocument.value === false || wilaya.value !== null)
     && photoUrl.value !== null
-  if (!complete || birthDate.value === null || wilaya.value === null) {
+  if (!complete || birthDate.value === null) {
     showErrors.value = true
     return
   }
@@ -143,7 +144,8 @@ const submit = async () => {
     birthPlace: birthPlace.value,
     displayName: displayName.value,
     hasLegalDocument: hasLegalDocument.value,
-    wilaya: wilaya.value,
+    wilaya: wilaya.value ?? '',
+    address: address.value,
   })
 }
 </script>
@@ -230,21 +232,31 @@ const submit = async () => {
       >
         {{ serverError('hasLegalDocument') ?? $t('fieldRequired') }}
       </p>
-      <FreelancerDocumentTile
-        v-if="hasLegalDocument === true"
-        class="mt-3"
-        type="legalDocument"
-        required
-        :highlight-missing="showErrors && legalMissing"
-      />
-      <v-autocomplete
-        v-model="wilaya"
-        class="mt-6"
-        :items="wilayaItems"
-        :label="req($t('flHqWilaya'))"
-        :error-messages="serverError('wilaya') ?? (showErrors && wilaya === null ? $t('fieldRequired') : undefined)"
-        @update:model-value="clearServerError('wilaya')"
-      />
+      <template v-if="hasLegalDocument === true">
+        <FreelancerDocumentTile
+          class="mt-3"
+          type="legalDocument"
+          required
+          :highlight-missing="showErrors && legalMissing"
+        />
+        <AppSectionTitle :title="$t('flHqTitle')" />
+        <v-autocomplete
+          v-model="wilaya"
+          :items="wilayaItems"
+          :label="req($t('wilaya'))"
+          :error-messages="serverError('wilaya') ?? (showErrors && wilaya === null ? $t('fieldRequired') : undefined)"
+          @update:model-value="clearServerError('wilaya')"
+        />
+        <v-text-field
+          v-model="address"
+          class="mt-4"
+          :label="req($t('address'))"
+          :rules="[rules.required]"
+          maxlength="255"
+          :error-messages="serverError('address') ?? undefined"
+          @update:model-value="clearServerError('address')"
+        />
+      </template>
       <AppSectionTitle :title="req($t('flPhotoTitle'))" />
       <AppPhotoPicker
         :url="photoUrl"

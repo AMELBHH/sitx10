@@ -18,7 +18,7 @@ export const isPersonalComplete = (personal: PersonalInfo) =>
   && personal.birthPlace !== ''
   && personal.displayName !== ''
   && personal.hasLegalDocument !== null
-  && personal.wilaya !== ''
+  && (personal.hasLegalDocument === false || (personal.wilaya !== '' && personal.address !== ''))
 
 export const isSpecialtiesComplete = (specialties: SpecialtiesInfo) =>
   specialties.domains.length > 0

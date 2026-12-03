@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { validationFailure } from '~/core/errors/failures'
 import { homeFor, onboardingFor } from '~/features/auth/auth.routes'
 import { SELECTABLE_ROLES } from '~/features/auth/usecases/select-role.usecase'
-import { isScopeComplete, isSpecialtiesComplete } from '~/features/freelancer-registration/freelancer.access'
+import { isPersonalComplete, isScopeComplete, isSpecialtiesComplete } from '~/features/freelancer-registration/freelancer.access'
 import { submitMissingFrom } from '~/features/freelancer-registration/freelancer.review'
 import { FreelancerRoutes, freelancerDestinationFor } from '~/features/freelancer-registration/freelancer.routes'
 import { sectionPayload } from '~/features/freelancer-registration/services/freelancer.payloads'
@@ -19,8 +19,9 @@ const json = (overrides: Record<string, unknown> = {}) => ({
   birthPlace: 'Alger',
   nationalId: '100020003000400050',
   displayName: 'Amal Studio',
-  hasLegalDocument: false,
+  hasLegalDocument: true,
   wilaya: '16',
+  address: '12 rue Didouche',
   profileImageUrl: null,
   domains: [{ domain: 'design', branches: ['logoDesign', 'webDesign'] }],
   experienceYears: 'oneToThree',
@@ -41,7 +42,7 @@ describe('freelancer registration data', () => {
     const registration = freelancerSchema.parse(json({ hasLegalDocument: null, providerType: 'weird' }))
 
     expect(registration.type).toEqual({ kind: 'type', providerType: null })
-    expect(registration.personal).toMatchObject({ displayName: 'Amal Studio', hasLegalDocument: null, wilaya: '16' })
+    expect(registration.personal).toMatchObject({ displayName: 'Amal Studio', hasLegalDocument: null, wilaya: '16', address: '12 rue Didouche' })
     expect(registration.specialties.domains).toEqual([{ domain: 'design', branches: ['logoDesign', 'webDesign'] }])
     expect(registration.scope).toEqual({
       kind: 'scope',
@@ -59,7 +60,12 @@ describe('freelancer registration data', () => {
       serviceArea: { countries: [{ country: 'DZ', percent: 100, regions: [{ key: 'north', percent: 100 }] }], remote: true },
       bio: 'Designer',
     })
-    expect(sectionPayload(registration.personal)).toMatchObject({ birthDate: '1995-04-02', hasLegalDocument: false })
+    expect(sectionPayload(registration.personal)).toMatchObject({
+      birthDate: '1995-04-02',
+      hasLegalDocument: true,
+      wilaya: '16',
+      address: '12 rue Didouche',
+    })
     expect(sectionPayload(registration.experience)).toEqual({ experienceYears: 'oneToThree' })
   })
 
@@ -87,6 +93,18 @@ describe('freelancer registration data', () => {
     expect(contact.ok && contact.value).toMatchObject({ phone: '0550000000', email: 'a@b.dz', socialLinks: { youtube: 'https://youtube.com/@me' } })
   })
 
+  it('keeps the headquarters only with a legal document', () => {
+    const personal = freelancerSchema.parse(json()).personal
+    const owned = cleanFreelancerSection({ ...personal, address: ' 12  rue Didouche ' })
+    expect(owned.ok && owned.value).toMatchObject({ wilaya: '16', address: '12 rue Didouche' })
+    const notOwned = cleanFreelancerSection({ ...personal, hasLegalDocument: false })
+    expect(notOwned.ok && notOwned.value).toMatchObject({ wilaya: '', address: '' })
+
+    expect(isPersonalComplete(personal)).toBe(true)
+    expect(isPersonalComplete({ ...personal, address: '' })).toBe(false)
+    expect(isPersonalComplete({ ...personal, hasLegalDocument: false, wilaya: '', address: '' })).toBe(true)
+  })
+
   it('checks step completeness', () => {
     expect(isSpecialtiesComplete({ kind: 'specialties', domains: [{ domain: 'design', branches: [] }] })).toBe(false)
     expect(isSpecialtiesComplete({ kind: 'specialties', domains: [{ domain: 'design', branches: ['logoDesign'] }] })).toBe(true)
@@ -109,6 +127,7 @@ describe('freelancer registration data', () => {
     const failure = validationFailure({ documents: { missing: ['legalDocument'] }, serviceArea: 'required', domains: 'x' })
     const steps = submitMissingFrom((key) => key, failure).map((item) => item.step)
     expect(steps).toEqual(['personal', 'specialties', 'scope'])
+    expect(submitMissingFrom((key) => key, validationFailure({ address: 'required' }))).toEqual([{ label: 'flStepPersonal', step: 'personal' }])
   })
 
   it('routes freelancers to their own registration', () => {

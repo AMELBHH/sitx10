@@ -6,6 +6,8 @@ import { normalizeText, parseDate, validDate } from '~/core/utils/arabic-text'
 type Kind = 'surname' | 'given' | 'place' | 'birth' | 'other'
 
 const STOCK = new Set(['ALGERIENNE', 'ALGERIAN', 'ALGERIE', 'DZA', 'PASSPORT', 'PASSEPORT'])
+const BIRTH_WORDS = ['birth', 'naissance']
+const LATIN_TOKEN = /^[A-Za-z'-]+$/
 
 const MONTHS: Readonly<Record<string, number>> = {
   jan: 1,
@@ -53,12 +55,14 @@ const wordsOf = (line: string) =>
     .split(/\s+/)
     .filter((word) => word.length >= 3)
 
+const near = (word: string, target: string) => distance(word, target) <= (target.length >= 6 ? 1 : 0)
+
 const labelKind = (line: string): Kind | null => {
   const words = wordsOf(line)
   if (words.length === 0) {
     return null
   }
-  const has = (target: string) => words.some((word) => distance(word, target) <= (target.length >= 6 ? 1 : 0))
+  const has = (target: string) => words.some((word) => near(word, target))
   if (has('surname') || words.includes('nom')) {
     return 'surname'
   }
@@ -74,13 +78,35 @@ const labelKind = (line: string): Kind | null => {
   return OTHER_LABELS.some(has) ? 'other' : null
 }
 
+const capitalToken = (token: string) => {
+  if (!LATIN_TOKEN.test(token)) {
+    return false
+  }
+  const letters = token.replace(/[^A-Za-z]/g, '')
+  const capitals = letters.replace(/[^A-Z]/g, '').length
+  if (letters.length <= 1) {
+    return true
+  }
+  return letters.length === 2 ? capitals === 2 : capitals / letters.length >= 0.75
+}
+
+const leadingCapitals = (line: string) => {
+  const words: string[] = []
+  for (const token of line.trim().split(/\s+/)) {
+    if (!capitalToken(token)) {
+      break
+    }
+    words.push(token.toUpperCase())
+  }
+  while (words.length > 1 && words[words.length - 1]!.length <= 2) {
+    words.pop()
+  }
+  return words.join(' ')
+}
+
 const latinOnly = (line: string) => {
-  const text = line
-    .replace(/[؀-ۿ]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toUpperCase()
-  if (text.length < 2 || !/^[A-Z][A-Z' -]*$/.test(text) || labelKind(text) !== null) {
+  const text = leadingCapitals(line.replace(/[؀-ۿ]/g, ''))
+  if (text.replace(/[^A-Z]/g, '').length < 3 || labelKind(text) !== null) {
     return null
   }
   if (text.split(' ').some((word) => STOCK.has(word))) {
@@ -90,6 +116,16 @@ const latinOnly = (line: string) => {
 }
 
 const withoutStrayLetter = (value: string) => value.replace(/^[A-Z]\s+(?=[A-Z]{2,})/, '')
+
+const inlinePlace = (line: string) => {
+  const parts = line.trim().split(/\s+/)
+  const end = parts
+    .map((part) => normalizeText(part).replace(/[^a-z]/g, ''))
+    .map((word) => BIRTH_WORDS.some((target) => near(word, target)))
+    .lastIndexOf(true)
+  const value = end === -1 ? null : latinOnly(parts.slice(end + 1).join(' '))
+  return value === null ? null : withoutStrayLetter(value)
+}
 
 const placeAround = (lines: readonly string[], index: number, names: ReadonlySet<string | null>) => {
   const usable = (value: string | null): value is string => value !== null && !names.has(value)
@@ -205,7 +241,7 @@ export const parsePassport = (cleanedLines: readonly string[]): IdentityReading 
     }
   })
   const names = new Set([surname, given, zoneSurname, zoneGiven])
-  const place = placeIndex === -1 ? null : placeAround(lines, placeIndex, names)
+  const place = placeIndex === -1 ? null : (inlinePlace(lines[placeIndex]!) ?? placeAround(lines, placeIndex, names))
 
   let nationalId = ''
   let passportNumber = ''

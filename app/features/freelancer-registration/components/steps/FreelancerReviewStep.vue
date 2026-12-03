@@ -69,7 +69,12 @@ const buildSections = (current: FreelancerRegistration): Section[] => {
         [t('birthPlace'), personal.birthPlace],
         [t('flDisplayName'), personal.displayName],
         [t('flLegalQuestion'), answer(personal.hasLegalDocument)],
-        [t('flHqWilaya'), personal.wilaya === '' ? '' : wilayaLabel(personal.wilaya, locale.value)],
+        ...(personal.hasLegalDocument === true
+          ? [
+              [t('wilaya'), personal.wilaya === '' ? '' : wilayaLabel(personal.wilaya, locale.value)] as const,
+              [t('address'), personal.address] as const,
+            ]
+          : []),
         [t('flPhotoTitle'), current.profileImageUrl === null ? '' : t('documentUploaded')],
       ],
     },

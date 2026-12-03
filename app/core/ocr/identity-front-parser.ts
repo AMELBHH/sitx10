@@ -48,6 +48,8 @@ const LABEL_SPACING: readonly (readonly [RegExp, string])[] = LABELS.filter((lab
 )
 
 const TEXT_VALUE = /^[؀-ۿA-Za-z\s'-]+$/
+const NATIONAL_ID = /(?:^|\D)(\d{18})(?!\d)/
+const DIGIT_GROUPS = /\d+(?: \d+)+/g
 
 const digitsOf = (value: string) => value.replace(/\D/g, '')
 
@@ -150,13 +152,22 @@ const cardNumber = (lines: readonly string[]) => {
   return ''
 }
 
-const nationalIdOf = (labeled: string | undefined, lines: readonly string[]) => {
-  const fromLabel = digitsOf(labeled ?? '')
-  if (fromLabel.length === 18) {
-    return fromLabel
+const nationalIdIn = (text: string) => {
+  const whole = NATIONAL_ID.exec(text)
+  if (whole) {
+    return whole[1]!
   }
-  return lines.map(digitsOf).find((digits) => digits.length === 18) ?? ''
+  for (const [groups] of text.matchAll(DIGIT_GROUPS)) {
+    const digits = digitsOf(groups)
+    if (digits.length === 18) {
+      return digits
+    }
+  }
+  return ''
 }
+
+const nationalIdOf = (labeled: string | undefined, lines: readonly string[]) =>
+  nationalIdIn(labeled ?? '') || nationalIdIn(lines.join('\n'))
 
 const earliestBirthDate = (lines: readonly string[]) => {
   const latestYear = new Date().getFullYear() - 10

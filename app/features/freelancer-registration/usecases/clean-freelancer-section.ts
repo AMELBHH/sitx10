@@ -16,7 +16,8 @@ export const cleanFreelancerSection = (section: FreelancerSection): Result<Freel
   switch (section.kind) {
     case 'type':
       return section.providerType === null ? err(invalid('providerType', 'required')) : ok(section)
-    case 'personal':
+    case 'personal': {
+      const headquarters = section.hasLegalDocument === true
       return ok({
         ...section,
         firstName: oneLine(section.firstName),
@@ -24,7 +25,10 @@ export const cleanFreelancerSection = (section: FreelancerSection): Result<Freel
         nationalId: section.nationalId.replace(/\D/g, ''),
         birthPlace: oneLine(section.birthPlace),
         displayName: oneLine(section.displayName),
+        wilaya: headquarters ? section.wilaya : '',
+        address: headquarters ? oneLine(section.address) : '',
       })
+    }
     case 'specialties': {
       if (section.domains.length === 0) {
         return err(invalid('domains', 'required'))

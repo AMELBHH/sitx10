@@ -931,7 +931,7 @@
   "flDisplayName": "Account name (the username shown on the platform)",
   "flLegalQuestion": "Do you have a legal document to practise your activity?",
   "flLegalDocument": "Legal document for the activity",
-  "flHqWilaya": "Activity headquarters: choose the wilaya",
+  "flHqTitle": "Activity headquarters address",
   "flPhotoTitle": "Profile picture",
   "flPhotoSubtitle": "Upload a photo or your company logo",
   "flDomainsTitle": "Fields",
