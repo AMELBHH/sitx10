@@ -28,6 +28,7 @@ export type CompanyStep = (typeof COMPANY_STEPS)[number]
 
 export const COMPANY_ACTIONS = [
   'load',
+  'loadDetails',
   'saveType',
   'saveSection',
   'uploadPhoto',
@@ -144,6 +145,8 @@ export type CompanyBundle = {
   readonly documents: readonly CompanyDocument[]
   readonly financialAccounts: readonly FinancialAccount[]
 }
+
+export type CompanyDetails = Pick<CompanyBundle, 'documents' | 'financialAccounts'>
 
 export type CompanyUpload = {
   readonly type: CompanyDocumentType

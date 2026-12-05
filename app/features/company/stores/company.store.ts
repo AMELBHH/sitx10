@@ -143,6 +143,16 @@ export const useCompanyStore = defineStore('company', () => {
       step.value = resumeStep()
     })
 
+  const loadDetails = () => {
+    if (profile.value === null) {
+      return Promise.resolve()
+    }
+    return save('loadDetails', () => service.details(), (details) => {
+      documents.value = details.documents
+      financialAccounts.value = details.financialAccounts
+    })
+  }
+
   const resetRequest = () => {
     action.value = null
     status.value = 'idle'
@@ -324,6 +334,7 @@ export const useCompanyStore = defineStore('company', () => {
     financialComplete,
     reset,
     load,
+    loadDetails,
     goTo,
     editFrom,
     back,

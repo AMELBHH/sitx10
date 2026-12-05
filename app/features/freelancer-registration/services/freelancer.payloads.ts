@@ -16,7 +16,6 @@ export const sectionPayload = (section: FreelancerSection): Record<string, unkno
         birthDate: formatDay(section.birthDate),
         birthPlace: section.birthPlace,
         nationalId: section.nationalId,
-        displayName: section.displayName,
         hasLegalDocument: section.hasLegalDocument,
         wilaya: section.wilaya,
         address: section.address,

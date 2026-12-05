@@ -32,6 +32,7 @@ export type RegistrationStep = (typeof REGISTRATION_STEPS)[number]
 
 export const REGISTRATION_ACTIONS = [
   'load',
+  'loadDetails',
   'saveSection',
   'addSocial',
   'updateSocial',
@@ -187,6 +188,8 @@ export type RegistrationBundle = {
   readonly documents: readonly RegistrationDocument[]
   readonly meeting: VerificationMeeting | null
 }
+
+export type RegistrationDetails = Pick<RegistrationBundle, 'socialAccounts' | 'financialAccounts' | 'documents'>
 
 export type RegistrationUpload = {
   readonly type: DocumentType

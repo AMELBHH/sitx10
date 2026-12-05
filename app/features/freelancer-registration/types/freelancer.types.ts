@@ -37,6 +37,7 @@ export type FreelancerStep = (typeof FREELANCER_STEPS)[number]
 
 export const FREELANCER_ACTIONS = [
   'load',
+  'loadDetails',
   'saveSection',
   'uploadPhoto',
   'deletePhoto',
@@ -64,7 +65,6 @@ export type PersonalInfo = {
   readonly nationalId: string
   readonly birthDate: Date | null
   readonly birthPlace: string
-  readonly displayName: string
   readonly hasLegalDocument: boolean | null
   readonly wilaya: string
   readonly address: string
@@ -111,6 +111,7 @@ export type FreelancerRegistration = {
   readonly contact: ContactInfo
   readonly consents: ConsentInfo
   readonly country: string
+  readonly displayName: string
   readonly status: VerificationStatus
   readonly profileImageUrl: string | null
   readonly submittedAt: Date | null

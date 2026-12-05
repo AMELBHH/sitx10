@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { jsonDate, jsonEnum, jsonInt, jsonString, jsonText } from '~/core/utils/schema'
-import { NOTICE_KINDS, PAYMENT_STATUSES } from '~/features/verification/types/verification.types'
+import { NOTICE_KINDS, PAYMENT_METHODS, PAYMENT_STATUSES } from '~/features/verification/types/verification.types'
 import type {
   CallCredentials,
   FieldUnlock,
+  PaymentMethod,
   PaymentSettings,
   RegistrationPayment,
   VerificationNotice,
@@ -56,8 +57,18 @@ export const paymentSchema = z
     contextId: jsonInt,
     amount: jsonText,
     currency: jsonString,
+    method: z
+      .unknown()
+      .optional()
+      .transform((value) => (PAYMENT_METHODS.includes(value as PaymentMethod) ? (value as PaymentMethod) : null)),
+    reference: jsonString,
+    receiptUrl: z
+      .unknown()
+      .optional()
+      .transform((value) => (typeof value === 'string' && value !== '' ? value : null)),
     status: jsonEnum(PAYMENT_STATUSES, 'unknown'),
     rejectReason: jsonString,
+    createdAt: jsonDate,
   })
   .transform((json): RegistrationPayment => json)
 

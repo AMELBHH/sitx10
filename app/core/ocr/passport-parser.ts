@@ -8,6 +8,29 @@ type Kind = 'surname' | 'given' | 'place' | 'birth' | 'other'
 const STOCK = new Set(['ALGERIENNE', 'ALGERIAN', 'ALGERIE', 'DZA', 'PASSPORT', 'PASSEPORT'])
 const BIRTH_WORDS = ['birth', 'naissance']
 const LATIN_TOKEN = /^[A-Za-z'-]+$/
+const MONTH_WORDS = new Set([
+  'JAN',
+  'FEV',
+  'FEB',
+  'MAR',
+  'MARS',
+  'AVR',
+  'APR',
+  'MAI',
+  'MAY',
+  'JUN',
+  'JUIN',
+  'JUL',
+  'JUIL',
+  'AOU',
+  'AOUT',
+  'AUG',
+  'SEP',
+  'SEPT',
+  'OCT',
+  'NOV',
+  'DEC',
+])
 
 const MONTHS: Readonly<Record<string, number>> = {
   jan: 1,
@@ -90,32 +113,46 @@ const capitalToken = (token: string) => {
   return letters.length === 2 ? capitals === 2 : capitals / letters.length >= 0.75
 }
 
-const leadingCapitals = (line: string) => {
-  const words: string[] = []
-  for (const token of line.trim().split(/\s+/)) {
-    if (!capitalToken(token)) {
-      break
-    }
-    words.push(token.toUpperCase())
-  }
+const lettersIn = (value: string) => value.replace(/[^A-Z]/g, '').length
+
+const runValue = (words: string[]) => {
   while (words.length > 1 && words[words.length - 1]!.length <= 2) {
     words.pop()
+  }
+  if (words.length > 1 && words[0]!.length === 1) {
+    words.shift()
   }
   return words.join(' ')
 }
 
-const latinOnly = (line: string) => {
-  const text = leadingCapitals(line.replace(/[؀-ۿ]/g, ''))
-  if (text.replace(/[^A-Z]/g, '').length < 3 || labelKind(text) !== null) {
-    return null
+const capitalRuns = (line: string) => {
+  const runs: string[] = []
+  let words: string[] = []
+  for (const token of [...line.trim().split(/\s+/), '']) {
+    if (token !== '' && capitalToken(token)) {
+      words.push(token.toUpperCase())
+    }
+    else if (words.length > 0) {
+      runs.push(runValue(words))
+      words = []
+    }
   }
-  if (text.split(' ').some((word) => STOCK.has(word))) {
-    return null
-  }
-  return [...STOCK].some((word) => word.length >= 6 && text.includes(word)) ? null : text
+  return runs
 }
 
-const withoutStrayLetter = (value: string) => value.replace(/^[A-Z]\s+(?=[A-Z]{2,})/, '')
+const isValue = (text: string) =>
+  lettersIn(text) >= 3
+  && !MONTH_WORDS.has(text)
+  && labelKind(text) === null
+  && !text.split(' ').some((word) => STOCK.has(word))
+  && ![...STOCK].some((word) => word.length >= 6 && text.includes(word))
+
+const latinOnly = (line: string) =>
+  capitalRuns(line.replace(/[؀-ۿ]/g, ''))
+    .filter(isValue)
+    .reduce<string | null>((best, run) => (best === null || lettersIn(run) > lettersIn(best) ? run : best), null)
+
+const valueLine = (line: string) => (labelKind(line) === null ? latinOnly(line) : null)
 
 const inlinePlace = (line: string) => {
   const parts = line.trim().split(/\s+/)
@@ -123,22 +160,21 @@ const inlinePlace = (line: string) => {
     .map((part) => normalizeText(part).replace(/[^a-z]/g, ''))
     .map((word) => BIRTH_WORDS.some((target) => near(word, target)))
     .lastIndexOf(true)
-  const value = end === -1 ? null : latinOnly(parts.slice(end + 1).join(' '))
-  return value === null ? null : withoutStrayLetter(value)
+  return end === -1 ? null : latinOnly(parts.slice(end + 1).join(' '))
 }
 
 const placeAround = (lines: readonly string[], index: number, names: ReadonlySet<string | null>) => {
   const usable = (value: string | null): value is string => value !== null && !names.has(value)
   for (let j = index + 1; j < lines.length && j <= index + 6; j++) {
-    const value = latinOnly(lines[j]!)
+    const value = valueLine(lines[j]!)
     if (usable(value)) {
-      return withoutStrayLetter(value)
+      return value
     }
   }
   for (let j = index - 1; j >= 0 && j >= index - 8; j--) {
-    const value = latinOnly(lines[j]!)
+    const value = valueLine(lines[j]!)
     if (usable(value)) {
-      return withoutStrayLetter(value)
+      return value
     }
   }
   return null
@@ -146,7 +182,7 @@ const placeAround = (lines: readonly string[], index: number, names: ReadonlySet
 
 const valueAfter = (lines: readonly string[], index: number, window = 4) => {
   for (let j = index + 1; j < lines.length && j <= index + window; j++) {
-    const value = latinOnly(lines[j]!)
+    const value = valueLine(lines[j]!)
     if (value !== null) {
       return value
     }

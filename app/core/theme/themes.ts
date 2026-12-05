@@ -26,6 +26,7 @@ const toTheme = (p: Palette): ThemeDefinition => ({
     'on-secondary': p.onGoldFill,
     'gold': p.goldFill,
     'on-gold': p.onGoldFill,
+    'gold-highlight': GOLD.white,
     'error': p.error,
     'on-error': p.onError,
     'error-container': p.errorContainer,

@@ -15,7 +15,7 @@ import { useFreelancerStore } from '~/features/freelancer-registration/stores/fr
 import type { FreelancerDocumentType } from '~/features/freelancer-registration/types/freelancer.types'
 import { NATIONAL_ID_LENGTH } from '~/features/influencer-registration/registration.catalog'
 
-const FIELDS = ['firstName', 'lastName', 'nationalId', 'birthDate', 'birthPlace', 'displayName', 'hasLegalDocument', 'wilaya', 'address'] as const
+const FIELDS = ['firstName', 'lastName', 'nationalId', 'birthDate', 'birthPlace', 'hasLegalDocument', 'wilaya', 'address'] as const
 
 const freelancer = useFreelancerStore()
 const rules = useRules()
@@ -31,7 +31,6 @@ const lastName = ref(seed?.lastName ?? '')
 const birthDate = ref<Date | null>(seed?.birthDate ?? null)
 const nationalId = ref(seed?.nationalId ?? '')
 const birthPlace = ref(seed?.birthPlace ?? '')
-const displayName = ref(seed?.displayName ?? '')
 const hasLegalDocument = ref<boolean | null>(seed?.hasLegalDocument ?? null)
 const wilaya = ref<string | null>(seed?.wilaya || null)
 const address = ref(seed?.address ?? '')
@@ -142,7 +141,6 @@ const submit = async () => {
     nationalId: nationalId.value,
     birthDate: birthDate.value,
     birthPlace: birthPlace.value,
-    displayName: displayName.value,
     hasLegalDocument: hasLegalDocument.value,
     wilaya: wilaya.value ?? '',
     address: address.value,
@@ -209,15 +207,6 @@ const submit = async () => {
         :error-messages="serverError('birthPlace') ?? undefined"
         @update:model-value="clearServerError('birthPlace')"
       />
-      <v-text-field
-        v-model="displayName"
-        class="mt-4"
-        :label="req($t('flDisplayName'))"
-        :rules="[rules.required]"
-        maxlength="255"
-        :error-messages="serverError('displayName') ?? undefined"
-        @update:model-value="clearServerError('displayName')"
-      />
       <AppSectionTitle :title="req($t('flLegalQuestion'))" />
       <v-radio-group v-model="hasLegalDocument" inline hide-details @update:model-value="clearServerError('hasLegalDocument')">
         <v-radio v-for="option in legalOptions" :key="String(option.value)" :value="option.value">
@@ -261,7 +250,7 @@ const submit = async () => {
       <AppPhotoPicker
         :url="photoUrl"
         :cache-key="photoKey"
-        :busy="freelancer.isLoadingFor('uploadPhoto') || freelancer.isLoadingFor('deletePhoto')"
+        :busy="freelancer.photoWaiting || freelancer.isLoadingFor('uploadPhoto') || freelancer.isLoadingFor('deletePhoto')"
         :show-error="showErrors"
         :subtitle="$t('flPhotoSubtitle')"
         @picked="(file: File) => freelancer.uploadPhoto(file)"

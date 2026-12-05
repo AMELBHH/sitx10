@@ -15,6 +15,7 @@ import { financialAccountPayload, sectionPayload, typePayload } from '~/features
 import type {
   BusinessType,
   CompanyBundle,
+  CompanyDetails,
   CompanyDocument,
   CompanyProfile,
   CompanySection,
@@ -66,6 +67,12 @@ export const createCompanyService = (api: ApiClient) => {
         const financialAccounts = listOf(financialAccountSchema).parse(await api.get(ApiEndpoints.companyFinancialAccounts))
         return { profile: current, documents, financialAccounts }
       }),
+
+    details: (): Promise<Result<CompanyDetails>> =>
+      guard(async () => ({
+        documents: listOf(companyDocumentSchema).parse(await api.get(ApiEndpoints.companyDocuments)),
+        financialAccounts: listOf(financialAccountSchema).parse(await api.get(ApiEndpoints.companyFinancialAccounts)),
+      })),
 
     create: (type: BusinessType): Promise<Result<CompanyProfile>> =>
       guard(async () => profile(await api.post(ApiEndpoints.companyProfile, { body: typePayload(type) }))),

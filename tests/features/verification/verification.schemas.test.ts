@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { noticesSchema, paymentsSchema } from '~/features/verification/services/verification.schemas'
-import { feeFor, pendingPayment } from '~/features/verification/types/verification.types'
+import { feeFor, latestPayment, meetingNotice, pendingPayment } from '~/features/verification/types/verification.types'
 
 const settings = {
   influencerFee: '3000.00',
@@ -52,5 +52,34 @@ describe('verification schemas', () => {
   it('picks the fee of the account type', () => {
     expect(feeFor(settings, 'companyProfile')).toBe('8000.00')
     expect(feeFor(settings, 'influencerRegistration')).toBe('3000.00')
+  })
+
+  it('reads the receipt details and finds the latest payment and the meeting', () => {
+    const payments = paymentsSchema.parse([
+      { id: 1, context: 'companyProfile', contextId: 9, amount: '8000.00', currency: 'DZD', status: 'rejected', method: 'cash' },
+      {
+        id: 4,
+        context: 'companyProfile',
+        contextId: 9,
+        amount: '8000.00',
+        currency: 'DZD',
+        status: 'submitted',
+        method: 'baridiMob',
+        reference: '778899',
+        receiptUrl: 'https://api.test/api/verification/payments/4/receipt/',
+        createdAt: '2026-11-30T10:00:00Z',
+      },
+    ])
+    const notices = noticesSchema.parse([
+      { id: 1, context: 'companyProfile', contextId: 9, kind: 'general', text: 'x' },
+      { id: 2, context: 'companyProfile', contextId: 9, kind: 'meeting', text: 'y', meeting: { id: 3, scheduledAt: '2026-12-01T09:00:00Z' } },
+    ])
+    const overview = { notices, payments, unlocks: [] }
+
+    expect(payments[0]).toMatchObject({ method: null, reference: '', receiptUrl: null, createdAt: null })
+    expect(latestPayment(overview)).toMatchObject({ id: 4, method: 'baridiMob', reference: '778899' })
+    expect(latestPayment(overview)?.createdAt?.toISOString()).toBe('2026-11-30T10:00:00.000Z')
+    expect(meetingNotice(overview)?.id).toBe(2)
+    expect(latestPayment({ notices: [], payments: [], unlocks: [] })).toBeNull()
   })
 })

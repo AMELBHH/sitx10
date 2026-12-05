@@ -61,6 +61,7 @@ export const useFreelancerStore = defineStore('freelancer-registration', () => {
   const readAccount = shallowRef<FinancialAccount | null>(null)
   const step = ref<FreelancerStep>('type')
   const returnToReview = ref(false)
+  const photoWaiting = ref(false)
 
   const hasRegistration = computed(() => registration.value !== null)
   const furthestAllowed = computed<FreelancerStep>(() => (hasRegistration.value ? 'review' : 'type'))
@@ -165,6 +166,17 @@ export const useFreelancerStore = defineStore('freelancer-registration', () => {
       },
     )
 
+  const loadDetails = () => {
+    const current = registration.value
+    if (current === null) {
+      return Promise.resolve()
+    }
+    return save('loadDetails', () => service.details(current.id), (details) => {
+      financialAccounts.value = details.financialAccounts
+      documents.value = details.documents
+    })
+  }
+
   const goTo = (value: FreelancerStep) => {
     if (isLoading.value || stepIndex(value) > stepIndex(furthestAllowed.value)) {
       return
@@ -247,7 +259,22 @@ export const useFreelancerStore = defineStore('freelancer-registration', () => {
     )
   }
 
+  const whenIdle = () =>
+    isLoading.value
+      ? new Promise<void>((resolve) => {
+          const stop = watch(isLoading, (loading) => {
+            if (!loading) {
+              stop()
+              resolve()
+            }
+          })
+        })
+      : Promise.resolve()
+
   const uploadPhoto = async (image: File) => {
+    photoWaiting.value = true
+    await whenIdle()
+    photoWaiting.value = false
     const id = registration.value?.id
     if (id === undefined) {
       return
@@ -370,6 +397,7 @@ export const useFreelancerStore = defineStore('freelancer-registration', () => {
     target,
     isLoading,
     isLoadingFor,
+    photoWaiting,
     didSucceed,
     didFail,
     loaded,
@@ -391,6 +419,7 @@ export const useFreelancerStore = defineStore('freelancer-registration', () => {
     proofOf,
     reset,
     load,
+    loadDetails,
     goTo,
     editFrom,
     next,

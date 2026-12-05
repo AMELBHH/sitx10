@@ -5,9 +5,9 @@ export const resizeImage = async (file: File, maxWidth = MAX_WIDTH): Promise<Fil
   if (!file.type.startsWith('image/') || typeof createImageBitmap !== 'function') {
     return file
   }
-  const bitmap = await createImageBitmap(file)
-  if (bitmap.width <= maxWidth) {
-    bitmap.close()
+  const bitmap = await createImageBitmap(file).catch(() => null)
+  if (bitmap === null || bitmap.width <= maxWidth) {
+    bitmap?.close()
     return file
   }
   const height = Math.round((bitmap.height * maxWidth) / bitmap.width)

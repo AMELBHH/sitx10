@@ -16,7 +16,6 @@ export const isPersonalComplete = (personal: PersonalInfo) =>
   && personal.nationalId.length === NATIONAL_ID_LENGTH
   && personal.birthDate !== null
   && personal.birthPlace !== ''
-  && personal.displayName !== ''
   && personal.hasLegalDocument !== null
   && (personal.hasLegalDocument === false || (personal.wilaya !== '' && personal.address !== ''))
 

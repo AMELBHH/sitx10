@@ -173,4 +173,28 @@ describe('registration store', () => {
 
     expect(store.socialAccounts[0]).toMatchObject({ followers: 900, source: 'auto' })
   })
+
+  it('loads the accounts and documents of a submitted registration for the profile pages', async () => {
+    const { store, calls } = prepare((call) => {
+      if (call.path === ApiEndpoints.registrations) {
+        return [registrationJson({ verificationStatus: 'verified' })]
+      }
+      if (call.path === ApiEndpoints.financialAccounts(5)) {
+        return [{ id: 4, kind: 'ccp', institutionName: 'algeriePoste', accountNumber: '0012345678', accountKey: '42' }]
+      }
+      return filled(call)
+    })
+    await store.load()
+
+    const step = store.step
+    expect(store.socialAccounts).toEqual([])
+    expect(calls.some((call) => call.path === ApiEndpoints.socialAccounts(5))).toBe(false)
+
+    await store.loadDetails()
+
+    expect(store.socialAccounts.map((account) => account.id)).toEqual([3])
+    expect(store.financialAccounts.map((account) => account.accountKey)).toEqual(['42'])
+    expect(store.documents.map((document) => document.type)).toEqual(['identityFront'])
+    expect(store.step).toBe(step)
+  })
 })

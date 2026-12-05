@@ -9,6 +9,7 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
 
 export const COMPANY_CONTEXT = 'companyProfile'
 export const FREELANCER_CONTEXT = 'freelancerRegistration'
+export const INFLUENCER_CONTEXT = 'influencerRegistration'
 
 export type VerificationNotice = {
   readonly id: number
@@ -58,8 +59,12 @@ export type RegistrationPayment = {
   readonly contextId: number
   readonly amount: string
   readonly currency: string
+  readonly method: PaymentMethod | null
+  readonly reference: string
+  readonly receiptUrl: string | null
   readonly status: PaymentStatus
   readonly rejectReason: string
+  readonly createdAt: Date | null
 }
 
 export type PaymentTarget = {
@@ -173,3 +178,12 @@ export const feeFor = (settings: PaymentSettings, context: string) =>
 
 export const pendingPayment = (overview: VerificationOverview) =>
   overview.payments.find((payment) => payment.status === 'submitted') ?? null
+
+export const latestPayment = (overview: VerificationOverview) =>
+  overview.payments.reduce<RegistrationPayment | null>(
+    (latest, payment) => (latest === null || payment.id > latest.id ? payment : latest),
+    null,
+  )
+
+export const meetingNotice = (overview: VerificationOverview) =>
+  overview.notices.find((notice) => notice.kind === 'meeting' && notice.meetingAt !== null) ?? null

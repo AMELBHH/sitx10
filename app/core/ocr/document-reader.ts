@@ -1,7 +1,7 @@
 import { recognizeArabicLines } from '~/core/ocr/arabic-ocr-engine'
 import { hasAccount, isKeyValid, parseCheque } from '~/core/ocr/cheque-parser'
 import { parseIdentityBack } from '~/core/ocr/identity-back-parser'
-import { parseIdentityFront } from '~/core/ocr/identity-front-parser'
+import { nationalIdIn, parseIdentityFront } from '~/core/ocr/identity-front-parser'
 import { uprightCandidates } from '~/core/ocr/image-rotation'
 import { recognizeLatinLines } from '~/core/ocr/latin-ocr-engine'
 import { hasName } from '~/core/ocr/ocr-readings'
@@ -27,7 +27,17 @@ const readLatin = async <T>(
   return result(lines, value, found(value))
 }
 
+const latinNationalId = async (image: Blob) => {
+  try {
+    return nationalIdIn((await recognizeLatinLines(image, () => true)).join('\n'))
+  }
+  catch {
+    return ''
+  }
+}
+
 export const readIdentityFront = async (image: Blob): Promise<DocumentReading<IdentityReading>> => {
+  let upright = image
   let lines = await recognizeArabicLines(image)
   let value = parseIdentityFront(lines)
   if (!isFront(value)) {
@@ -35,11 +45,17 @@ export const readIdentityFront = async (image: Blob): Promise<DocumentReading<Id
       const candidateLines = await recognizeArabicLines(candidate)
       const candidateValue = parseIdentityFront(candidateLines)
       if (isFront(candidateValue)) {
+        upright = candidate
         lines = candidateLines
         value = candidateValue
         break
       }
     }
+  }
+  const nationalId = await latinNationalId(upright)
+  if (nationalId !== '') {
+    lines = [nationalId, ...lines]
+    value = { ...value, nationalId }
   }
   return result(lines, value, isFront(value))
 }

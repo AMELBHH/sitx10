@@ -152,7 +152,7 @@ const cardNumber = (lines: readonly string[]) => {
   return ''
 }
 
-const nationalIdIn = (text: string) => {
+export const nationalIdIn = (text: string) => {
   const whole = NATIONAL_ID.exec(text)
   if (whole) {
     return whole[1]!

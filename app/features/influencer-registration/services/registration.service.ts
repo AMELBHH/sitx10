@@ -24,6 +24,7 @@ import type {
   PortfolioItem,
   Registration,
   RegistrationBundle,
+  RegistrationDetails,
   RegistrationDocument,
   RegistrationSection,
   RegistrationUpload,
@@ -89,6 +90,13 @@ export const createRegistrationService = (api: ApiClient) => {
             : null
         return { ...empty, registration: current, portfolio, meeting }
       }),
+
+    details: (registrationId: number): Promise<Result<RegistrationDetails>> =>
+      guard(async () => ({
+        socialAccounts: listOf(socialAccountSchema).parse(await api.get(ApiEndpoints.socialAccounts(registrationId))),
+        financialAccounts: listOf(financialAccountSchema).parse(await api.get(ApiEndpoints.financialAccounts(registrationId))),
+        documents: listOf(registrationDocumentSchema).parse(await api.get(ApiEndpoints.documents(registrationId))),
+      })),
 
     currentUser: (): Promise<Result<User>> => guard(async () => userSchema.parse(await api.get(ApiEndpoints.me))),
 

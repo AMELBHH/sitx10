@@ -78,4 +78,7 @@ export const ApiEndpoints = {
   freelancerPortfolio: (id: number) => `${freelancerRegistration(id)}portfolio/`,
   freelancerPortfolioItem: (id: number) => `/freelancers/portfolio/${id}/`,
   editRequests: '/verification/edit-requests/',
+
+  influencerAdRequests: '/campaigns/influencer/ad-requests/',
+  companyAdRequests: '/campaigns/ad-requests/',
 } as const

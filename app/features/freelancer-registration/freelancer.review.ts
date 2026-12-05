@@ -12,7 +12,7 @@ export type SubmitMissing = { readonly label: string; readonly step: FreelancerS
 const GROUPS: readonly { readonly keys: readonly string[]; readonly label: string; readonly step: FreelancerStep }[] = [
   { keys: ['providerType'], label: 'flStepType', step: 'type' },
   {
-    keys: ['firstName', 'lastName', 'nationalId', 'birthDate', 'birthPlace', 'displayName', 'hasLegalDocument', 'wilaya', 'address', 'profileImage'],
+    keys: ['firstName', 'lastName', 'nationalId', 'birthDate', 'birthPlace', 'hasLegalDocument', 'wilaya', 'address', 'profileImage'],
     label: 'flStepPersonal',
     step: 'personal',
   },

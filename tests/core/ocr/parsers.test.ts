@@ -109,6 +109,26 @@ describe('identity parsers', () => {
     expect(stacked).toMatchObject({ lastName: 'BENALI', firstName: 'AMEL', birthPlace: 'BAB EL OUED' })
     expect(inline).toMatchObject({ lastName: 'BENALI', birthPlace: 'BAB EL OUED' })
   })
+
+  it('reads the place of birth from a two-column passport page', () => {
+    const reading = parsePassport([
+      'il) /Surname/ Nom',
+      '™ | BEN ALI',
+      'F5 | a! [Given names! Prénoms Asal) Nationality/ Nationalité',
+      '4 2 45135 | ALGERIENNE',
+      '; AMEL wal Sex/Sexe',
+      '(New) wT 3354 / Date of birth / Date de naissance à F',
+      'A F 1995 br À sat Date of issued /Date de délivrance',
+      '| SL (Sa /Place of birth Lieu de naissance 16 dx / Avr 2021',
+      "vod A A gé= Date of expiry / Date d'expiration",
+      '- | As TLEMCEN 16 ddl / Avr 2031',
+      'dé #2) / Signature / Signature ALL ai) Authority | Autorité',
+      'P<DZABENALI<<AMEL<<<<<<<<<<<<<<<<<<<<<<<<<<<<',
+      '1234567890DZA9503127F3001014<<<<<<<<<<<<<<06',
+    ])
+
+    expect(reading).toMatchObject({ lastName: 'BEN ALI', firstName: 'AMEL', birthPlace: 'TLEMCEN' })
+  })
 })
 
 describe('cheque parser', () => {

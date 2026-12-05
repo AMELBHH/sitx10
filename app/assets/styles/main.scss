@@ -181,6 +181,10 @@ body {
   font-weight: 800 !important;
 }
 
+.x10-home :where(p, h1, h2, h3, ol, ul) {
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

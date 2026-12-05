@@ -24,7 +24,6 @@ export const cleanFreelancerSection = (section: FreelancerSection): Result<Freel
         lastName: oneLine(section.lastName),
         nationalId: section.nationalId.replace(/\D/g, ''),
         birthPlace: oneLine(section.birthPlace),
-        displayName: oneLine(section.displayName),
         wilaya: headquarters ? section.wilaya : '',
         address: headquarters ? oneLine(section.address) : '',
       })

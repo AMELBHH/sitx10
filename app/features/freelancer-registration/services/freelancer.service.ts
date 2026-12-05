@@ -35,7 +35,9 @@ export type FreelancerBundle = {
   readonly meeting: VerificationMeeting | null
 }
 
-const form = (fields: Record<string, string | Blob | null | undefined>) => {
+export type FreelancerDetails = Pick<FreelancerBundle, 'financialAccounts' | 'documents'>
+
+const form =(fields: Record<string, string | Blob | null | undefined>) => {
   const data = new FormData()
   for (const [key, value] of Object.entries(fields)) {
     if (value !== null && value !== undefined) {
@@ -85,7 +87,15 @@ export const createFreelancerService = (api: ApiClient) => {
         return { ...empty, registration: current, portfolio, meeting }
       }),
 
-    currentUser: (): Promise<Result<User>> => guard(async () => userSchema.parse(await api.get(ApiEndpoints.me))),
+    details: (registrationId: number): Promise<Result<FreelancerDetails>> =>
+      guard(async () => ({
+        financialAccounts: listOf(financialAccountSchema).parse(
+          await api.get(ApiEndpoints.freelancerFinancialAccounts(registrationId)),
+        ),
+        documents: listOf(freelancerDocumentSchema).parse(await api.get(ApiEndpoints.freelancerDocuments(registrationId))),
+      })),
+
+    currentUser:(): Promise<Result<User>> => guard(async () => userSchema.parse(await api.get(ApiEndpoints.me))),
 
     domains: (): Promise<Result<FreelanceDomain[]>> =>
       guard(async () => freelanceDomainsSchema.parse(await api.get(ApiEndpoints.freelanceDomains, { auth: false }))),

@@ -18,7 +18,6 @@ const json = (overrides: Record<string, unknown> = {}) => ({
   birthDate: '1995-04-02',
   birthPlace: 'Alger',
   nationalId: '100020003000400050',
-  displayName: 'Amal Studio',
   hasLegalDocument: true,
   wilaya: '16',
   address: '12 rue Didouche',
@@ -42,7 +41,7 @@ describe('freelancer registration data', () => {
     const registration = freelancerSchema.parse(json({ hasLegalDocument: null, providerType: 'weird' }))
 
     expect(registration.type).toEqual({ kind: 'type', providerType: null })
-    expect(registration.personal).toMatchObject({ displayName: 'Amal Studio', hasLegalDocument: null, wilaya: '16', address: '12 rue Didouche' })
+    expect(registration.personal).toMatchObject({ birthPlace: 'Alger', hasLegalDocument: null, wilaya: '16', address: '12 rue Didouche' })
     expect(registration.specialties.domains).toEqual([{ domain: 'design', branches: ['logoDesign', 'webDesign'] }])
     expect(registration.scope).toEqual({
       kind: 'scope',
@@ -51,6 +50,11 @@ describe('freelancer registration data', () => {
       bio: 'Designer',
     })
     expect(registration.contact.socialLinks).toEqual({ facebook: 'https://facebook.com/amal' })
+  })
+
+  it('reads the display name the server keeps', () => {
+    expect(freelancerSchema.parse(json({ displayName: 'Amal Benali' })).displayName).toBe('Amal Benali')
+    expect(freelancerSchema.parse(json()).displayName).toBe('')
   })
 
   it('builds payloads the server expects', () => {

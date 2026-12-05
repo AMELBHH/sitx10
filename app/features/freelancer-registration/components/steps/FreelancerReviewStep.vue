@@ -67,7 +67,6 @@ const buildSections = (current: FreelancerRegistration): Section[] => {
         [t('dateOfBirth'), personal.birthDate === null ? '' : formatDate(personal.birthDate)],
         [t('flNationalId'), ltr(personal.nationalId)],
         [t('birthPlace'), personal.birthPlace],
-        [t('flDisplayName'), personal.displayName],
         [t('flLegalQuestion'), answer(personal.hasLegalDocument)],
         ...(personal.hasLegalDocument === true
           ? [

@@ -4,7 +4,7 @@ export const FreelancerRoutes = {
   gate: '/freelancer-registration',
   form: '/freelancer-registration/form',
   status: '/freelancer-registration/status',
-  home: '/creator/home',
+  home: '/freelancer/home',
 } as const
 
 export const freelancerDestinationFor = (registration: FreelancerRegistration | null) => {

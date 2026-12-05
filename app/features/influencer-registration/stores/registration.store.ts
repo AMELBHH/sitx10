@@ -176,6 +176,18 @@ export const useRegistrationStore = defineStore('registration', () => {
       },
     )
 
+  const loadDetails = () => {
+    const current = registration.value
+    if (current === null) {
+      return Promise.resolve()
+    }
+    return save('loadDetails', () => service.details(current.id), (details) => {
+      socialAccounts.value = details.socialAccounts
+      financialAccounts.value = details.financialAccounts
+      documents.value = details.documents
+    })
+  }
+
   const goTo = (value: RegistrationStep) => {
     if (isLoading.value || stepIndex(value) > stepIndex(furthestAllowed.value)) {
       return
@@ -477,6 +489,7 @@ export const useRegistrationStore = defineStore('registration', () => {
     proofOf,
     reset,
     load,
+    loadDetails,
     goTo,
     editFrom,
     next,
