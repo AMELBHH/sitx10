@@ -39,7 +39,7 @@ const style = computed(() => ({ '--x10-choice-color': `var(--v-theme-${props.col
         </div>
         <p class="text-body-small mt-1">{{ description }}</p>
       </div>
-      <v-icon :icon="selected ? mdiCheckCircle : mdiRadioboxBlank" :color="selected ? color : 'ink-disabled'" />
+      <v-icon class="x10-choice-check" :icon="selected ? mdiCheckCircle : mdiRadioboxBlank" :color="selected ? color : 'ink-disabled'" />
     </div>
   </v-card>
 </template>
@@ -63,6 +63,10 @@ const style = computed(() => ({ '--x10-choice-color': `var(--v-theme-${props.col
   opacity: 0.5;
 }
 
+.x10-choice--selected .x10-choice-check {
+  animation: x10-choice-pop 380ms var(--x10-ease-spring);
+}
+
 .x10-choice.v-card--disabled > :deep(*) {
   opacity: 1;
 }
@@ -71,5 +75,19 @@ const style = computed(() => ({ '--x10-choice-color': `var(--v-theme-${props.col
   width: 52px;
   height: 52px;
   background-color: color-mix(in srgb, rgb(var(--x10-choice-color)) 12%, transparent);
+}
+
+@keyframes x10-choice-pop {
+  0% {
+    transform: scale(0.6);
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 </style>

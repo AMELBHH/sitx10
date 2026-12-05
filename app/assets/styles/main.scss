@@ -17,6 +17,7 @@ body {
 }
 
 .v-application {
+  touch-action: pan-y pinch-zoom;
   transition: background-color var(--x10-motion-theme) var(--x10-ease-enter);
 }
 
@@ -96,6 +97,10 @@ body {
 .v-field:not(.v-field--focused, .v-field--error) .v-field-label {
   color: rgb(var(--v-theme-ink-secondary));
   opacity: 1;
+}
+
+.v-messages__message {
+  line-height: 1.45;
 }
 
 .x10-screen {
@@ -183,6 +188,26 @@ body {
 
 .x10-home :where(p, h1, h2, h3, ol, ul) {
   margin: 0;
+}
+
+@media (max-width: 400px) {
+  html {
+    font-size: clamp(14.5px, calc(8.5px + 1.875vw), 16px);
+  }
+
+  .v-field {
+    font-size: 1rem;
+  }
+
+  .text-headline-medium {
+    font-size: 1.5rem;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .v-field {
+    font-size: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

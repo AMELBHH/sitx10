@@ -64,7 +64,7 @@ onMounted(load)
       :retry-label="t('retry')"
       @retry="load"
     />
-    <AppLoader v-else-if="requests === null" />
+    <AppSkeletonCardList v-else-if="requests === null" intro form :count="2" />
     <div v-else class="x10-content d-flex flex-column ga-4 px-5 py-5">
       <p class="text-body-medium text-ink-secondary">{{ t('editRequestsIntro') }}</p>
       <form class="d-flex flex-column ga-3" @submit.prevent="submit">
@@ -81,7 +81,7 @@ onMounted(load)
       </form>
       <section v-if="requests.length" class="d-flex flex-column ga-2">
         <h2 class="text-title-medium">{{ t('editRequestsMine') }}</h2>
-        <v-card v-for="item in requests" :key="item.id" border flat class="pa-4">
+        <v-card v-for="item in requests" :key="item.id" border flat class="pa-4 x10-reveal">
           <div class="d-flex align-center justify-space-between ga-2">
             <span class="text-title-small">{{ t(`editTopic_${item.topic}`) }}</span>
             <v-chip :color="STATUS_COLORS[item.status]" size="small" variant="tonal">

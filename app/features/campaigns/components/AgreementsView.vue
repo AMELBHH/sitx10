@@ -3,6 +3,7 @@ import { mdiBriefcaseOutline } from '@mdi/js'
 import { failureMessage } from '~/core/errors/failure-message'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import AgreementCard from '~/features/campaigns/components/AgreementCard.vue'
+import AgreementCardSkeleton from '~/features/campaigns/components/AgreementCardSkeleton.vue'
 import CampaignFilterChips from '~/features/campaigns/components/CampaignFilterChips.vue'
 import { FILTER_LABELS } from '~/features/campaigns/campaigns.labels'
 import { filterAds } from '~/features/campaigns/campaigns.stages'
@@ -45,8 +46,8 @@ onMounted(() => {
     :retry-label="t('retry')"
     @retry="campaigns.loadAgreements()"
   />
-  <div v-else-if="loading" class="d-flex flex-column ga-3" aria-busy="true">
-    <AppSkeletonBox v-for="index in 3" :key="index" :height="190" :radius="20" />
+  <div v-else-if="loading" class="d-flex flex-column ga-3" role="status" aria-busy="true" :aria-label="t('loading')">
+    <AgreementCardSkeleton v-for="index in 3" :key="index" />
   </div>
   <section v-else-if="items.length" class="d-flex flex-column ga-3" :aria-label="t('homeNavAgreements')">
     <AgreementCard v-for="ad in items" :key="ad.id" :ad="ad" />

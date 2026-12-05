@@ -3,6 +3,7 @@ import { mdiBullhornOutline } from '@mdi/js'
 import { failureMessage } from '~/core/errors/failure-message'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import AdRequestCard from '~/features/campaigns/components/AdRequestCard.vue'
+import AdRequestCardSkeleton from '~/features/campaigns/components/AdRequestCardSkeleton.vue'
 import CampaignFilterChips from '~/features/campaigns/components/CampaignFilterChips.vue'
 import { FILTER_LABELS } from '~/features/campaigns/campaigns.labels'
 import { filterAds } from '~/features/campaigns/campaigns.stages'
@@ -46,8 +47,8 @@ onMounted(() => {
     :retry-label="t('retry')"
     @retry="campaigns.loadAds()"
   />
-  <div v-else-if="loading" class="d-flex flex-column ga-3" aria-busy="true">
-    <AppSkeletonBox v-for="index in 3" :key="index" :height="150" :radius="20" />
+  <div v-else-if="loading" class="d-flex flex-column ga-3" role="status" aria-busy="true" :aria-label="t('loading')">
+    <AdRequestCardSkeleton v-for="index in 3" :key="index" />
   </div>
   <section v-else-if="items.length" class="d-flex flex-column ga-3" :aria-label="t('homeNavAds')">
     <AdRequestCard v-for="ad in items" :key="ad.id" :ad="ad" />

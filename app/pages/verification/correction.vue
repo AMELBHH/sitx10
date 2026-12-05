@@ -243,9 +243,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="x10-screen">
+  <div class="x10-screen x10-form-motion">
     <AppTopBar :title="t('correctionTitle')" />
-    <AppLoader v-if="!ready || target === null" />
+    <AppSkeletonForm v-if="!ready || target === null" :fields="3" />
     <div v-else class="x10-content d-flex flex-column ga-4 px-6 py-5">
       <VerificationNoticeFrame :icon="mdiNoteEditOutline">
         <p class="x10-pre-line">{{ target.note }}</p>

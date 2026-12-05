@@ -1,5 +1,5 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ width?: number; height?: number }>(), {
+withDefaults(defineProps<{ width?: number | string; height?: number }>(), {
   width: undefined,
   height: 12,
 })

@@ -13,6 +13,7 @@ import ProfileStep from '~/features/influencer-registration/components/steps/Pro
 import ReviewStep from '~/features/influencer-registration/components/steps/ReviewStep.vue'
 import { useRegistrationGateGuard } from '~/features/influencer-registration/composables/use-registration-gate-guard'
 import { registrationDestinationFor } from '~/features/influencer-registration/registration.routes'
+import { REGISTRATION_STEPS } from '~/features/influencer-registration/types/registration.types'
 import type { RegistrationAction, RegistrationStep } from '~/features/influencer-registration/types/registration.types'
 
 const SNACKBAR_ACTIONS: readonly RegistrationAction[] = ['deletePortfolio', 'uploadPhoto', 'deletePhoto']
@@ -61,9 +62,9 @@ watch(
 
 <template>
   <div v-if="!registration.loaded" class="x10-screen">
-    <AppLoader />
+    <AppSkeletonForm :title="$t('registrationTitle')" :steps="REGISTRATION_STEPS.length" />
   </div>
-  <div v-else class="x10-wizard d-flex flex-column">
+  <div v-else class="x10-wizard x10-form-motion d-flex flex-column">
     <AppTopBar :title="$t('registrationTitle')">
       <template #actions>
         <LogoutButton />

@@ -3,6 +3,7 @@ import { failureMessage } from '~/core/errors/failure-message'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import { freelancerDestinationFor } from '~/features/freelancer-registration/freelancer.routes'
 import { useFreelancerStore } from '~/features/freelancer-registration/stores/freelancer.store'
+import { FREELANCER_STEPS } from '~/features/freelancer-registration/types/freelancer.types'
 
 const freelancer = useFreelancerStore()
 const { translate } = useFailureFeedback()
@@ -30,6 +31,6 @@ onMounted(() => {
       :retry-label="$t('retry')"
       @retry="freelancer.load()"
     />
-    <AppLoader v-else />
+    <AppSkeletonForm v-else :title="$t('flRegistrationTitle')" :steps="FREELANCER_STEPS.length" />
   </div>
 </template>

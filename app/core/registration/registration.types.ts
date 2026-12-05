@@ -39,3 +39,12 @@ export type ScannedFields = {
   readonly birthDate: Date | null
   readonly birthPlace: string
 }
+
+export const STEP_STATES = ['done', 'accent', 'open', 'locked'] as const
+export type StepState = (typeof STEP_STATES)[number]
+
+export type StepSegment = {
+  readonly key: string
+  readonly label: string
+  readonly state: StepState
+}

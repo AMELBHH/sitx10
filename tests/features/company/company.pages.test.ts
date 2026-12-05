@@ -8,11 +8,11 @@ describe('CompanyStepHeader', () => {
   it('shows the step counter and locks steps until a type is chosen', async () => {
     setActivePinia(createPinia())
     const wrapper = await mountSuspended(CompanyStepHeader)
-    const segments = wrapper.findAll('.x10-segment')
+    const segments = wrapper.findAll('.x10-steps__segment')
 
     expect(wrapper.text()).toContain('1')
-    expect(segments[0]!.classes()).toContain('x10-segment--done')
-    expect(segments[1]!.classes()).toContain('x10-segment--locked')
+    expect(segments[0]!.classes()).toContain('x10-steps__segment--done')
+    expect(segments[1]!.classes()).toContain('x10-steps__segment--locked')
 
     await wrapper.findAll('button')[3]!.trigger('click')
     expect(useCompanyStore().step).toBe('type')

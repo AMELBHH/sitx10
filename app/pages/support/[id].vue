@@ -69,7 +69,7 @@ onBeforeUnmount(() => {
       :retry-label="t('retry')"
       @retry="load"
     />
-    <AppLoader v-else-if="inquiry === null" />
+    <AppSkeletonThread v-else-if="inquiry === null" />
     <div v-else class="x10-content d-flex flex-column ga-4 px-5 py-5">
       <div class="d-flex align-center justify-space-between ga-2">
         <span class="text-body-small text-ink-secondary">{{ t(`inquiryCategory_${inquiry.category}`) }}</span>

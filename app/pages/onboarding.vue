@@ -87,6 +87,7 @@ const onKey = (event: KeyboardEvent) => {
       <div
         ref="viewport"
         class="x10-viewport flex-grow-1"
+        data-x10-no-theme-swipe
         tabindex="0"
         role="region"
         :aria-label="$t(SLIDES[index]!.title)"

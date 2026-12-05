@@ -28,10 +28,10 @@ onMounted(() => {
       :retry-label="t('retry')"
       @retry="legal.loadDocuments()"
     />
-    <AppLoader v-else-if="legal.isLoadingFor('loadDocuments') && !legal.documents.length" />
+    <AppSkeletonDocument v-else-if="legal.isLoadingFor('loadDocuments') && !legal.documents.length" />
     <div v-else class="x10-content d-flex flex-column ga-6 px-5 py-5">
       <p v-if="!legal.documents.length" class="text-body-medium">{{ t('legalEmpty') }}</p>
-      <section v-for="document in legal.documents" :key="document.id">
+      <section v-for="document in legal.documents" :key="document.id" class="x10-reveal x10-reveal--flat">
         <h2 class="text-title-large">{{ document.title }}</h2>
         <p class="text-body-small text-ink-secondary mt-1">
           {{ t('legalVersion', { version: document.version }) }} · {{ formatDate(document.publishedAt) }}

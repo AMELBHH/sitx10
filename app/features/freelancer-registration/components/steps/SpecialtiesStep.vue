@@ -72,7 +72,7 @@ const submit = () => {
       :retry-label="$t('retry')"
       @retry="catalog.load()"
     />
-    <AppLoader v-else-if="catalog.items === null" class="my-8" />
+    <AppSkeletonChips v-else-if="catalog.items === null" />
     <template v-else>
       <AppSectionTitle :title="req($t('flDomainsTitle'))" :subtitle="$t('flDomainsMax', { count: MAX_DOMAINS })" />
       <AppChoiceWrap

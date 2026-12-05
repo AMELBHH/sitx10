@@ -15,7 +15,7 @@ withDefaults(
 </script>
 
 <template>
-  <section class="x10-profile-header d-flex flex-column align-center ga-3 text-center">
+  <section class="x10-profile-header x10-reveal d-flex flex-column align-center ga-3 text-center">
     <AppInitialAvatar :name="name" :url="photo" :size="84" :square="square" />
     <div>
       <h1 class="x10-profile-header__name">{{ name }}</h1>

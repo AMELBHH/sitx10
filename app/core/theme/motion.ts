@@ -5,6 +5,9 @@ export const MOTION = {
   page: 260,
   pageReverse: 220,
   theme: 250,
+  splash: 1700,
+  splashReduced: 600,
+  themeReveal: 560,
 } as const
 
 export const EASING = {

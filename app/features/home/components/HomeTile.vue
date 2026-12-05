@@ -25,7 +25,7 @@ const open = () => {
     :is="tile.to === null ? 'button' : NuxtLink"
     :to="tile.to ?? undefined"
     :type="tile.to === null ? 'button' : undefined"
-    class="x10-tile x10-press d-flex align-center ga-3"
+    class="x10-tile x10-press x10-reveal d-flex align-center ga-3"
     :class="[`x10-tile--${tile.tone}`, { 'bg-gold-gradient': tile.tone === 'gold' }]"
     @click="open"
   >

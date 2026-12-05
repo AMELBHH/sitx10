@@ -22,7 +22,7 @@ watch(
 
 <template>
   <div v-if="!company.loaded" class="x10-screen">
-    <AppLoader />
+    <AppSkeletonStatus :title="$t('companyTitle')" />
   </div>
   <div v-else class="x10-screen">
     <AppTopBar :title="$t('companyTitle')">

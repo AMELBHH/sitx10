@@ -1,4 +1,5 @@
 import { mdiAccountOutline, mdiBriefcaseOutline, mdiBullhornOutline, mdiHomeOutline, mdiWalletOutline } from '@mdi/js'
+import { HOME_ROLES } from '~/features/home/types/home.types'
 import type { HomeNavItem, HomeRole } from '~/features/home/types/home.types'
 
 export const HomeRoutes = {
@@ -39,4 +40,14 @@ export const navFor = (role: HomeRole): readonly HomeNavItem[] => {
     { tab: 'profile', label: 'homeNavProfile', icon: mdiAccountOutline, to: routes.profile },
     { tab: 'agreements', label: 'homeNavAgreements', icon: mdiBriefcaseOutline, to: routes.agreements },
   ]
+}
+
+export const homeTabIndex = (path: string): number | null => {
+  for (const role of HOME_ROLES) {
+    const index = navFor(role).findIndex((item) => item.to === path)
+    if (index >= 0) {
+      return index
+    }
+  }
+  return null
 }

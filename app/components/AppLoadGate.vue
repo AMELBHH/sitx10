@@ -17,8 +17,10 @@ const { translate } = useFailureFeedback()
     :retry-label="$t('retry')"
     @retry="emit('retry')"
   />
-  <div v-else class="d-flex flex-column ga-3" aria-busy="true">
-    <AppSkeletonBox :height="200" :radius="22" />
-    <AppSkeletonBox :height="140" :radius="20" />
-  </div>
+  <slot v-else name="skeleton">
+    <div class="d-flex flex-column ga-3" role="status" aria-busy="true" :aria-label="$t('loading')">
+      <AppSkeletonBox :height="200" :radius="22" />
+      <AppSkeletonBox :height="140" :radius="20" />
+    </div>
+  </slot>
 </template>

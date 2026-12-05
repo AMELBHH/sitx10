@@ -17,6 +17,14 @@ describe('locales', () => {
     }
   })
 
+  it('keep the static page head texts free of message syntax', () => {
+    for (const messages of [ar, ...Object.values(others)]) {
+      for (const key of ['appName', 'seoTitle', 'seoDescription', 'seoImageAlt']) {
+        expect(messages[key], key).toMatch(/^[^|@{}]+$/)
+      }
+    }
+  })
+
   it('use the same placeholders as the Arabic template', () => {
     for (const messages of Object.values(others)) {
       for (const [key, value] of Object.entries(ar)) {

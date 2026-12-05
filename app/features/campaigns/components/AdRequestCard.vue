@@ -15,7 +15,7 @@ const waiting = computed(() => waitingFor(props.ad.status))
 </script>
 
 <template>
-  <article class="x10-ad-card d-flex flex-column ga-3" :class="{ 'x10-ad-card--new': stage === 'new' }">
+  <article class="x10-ad-card x10-reveal d-flex flex-column ga-3" :class="{ 'x10-ad-card--new': stage === 'new' }">
     <div class="d-flex align-center ga-3">
       <span class="x10-ad-card__icon d-flex align-center justify-center flex-shrink-0">
         <v-icon :icon="mdiStorefrontOutline" size="20" />

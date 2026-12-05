@@ -3,6 +3,7 @@ import { failureMessage } from '~/core/errors/failure-message'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import { registrationDestinationFor } from '~/features/influencer-registration/registration.routes'
 import { useRegistrationStore } from '~/features/influencer-registration/stores/registration.store'
+import { REGISTRATION_STEPS } from '~/features/influencer-registration/types/registration.types'
 
 const registration = useRegistrationStore()
 const { translate } = useFailureFeedback()
@@ -30,6 +31,6 @@ onMounted(() => {
       :retry-label="$t('retry')"
       @retry="registration.load()"
     />
-    <AppLoader v-else />
+    <AppSkeletonForm v-else :title="$t('registrationTitle')" :steps="REGISTRATION_STEPS.length" />
   </div>
 </template>

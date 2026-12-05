@@ -12,6 +12,7 @@ import CompanyPresenceStep from '~/features/company/components/steps/CompanyPres
 import CompanyReviewStep from '~/features/company/components/steps/CompanyReviewStep.vue'
 import { CompanyRoutes } from '~/features/company/company.routes'
 import { useCompanyGateGuard } from '~/features/company/composables/use-company-gate-guard'
+import { COMPANY_STEPS } from '~/features/company/types/company.types'
 import type { CompanyStep } from '~/features/company/types/company.types'
 
 const company = useCompanyGateGuard()
@@ -43,9 +44,9 @@ watch(
 
 <template>
   <div v-if="!company.loaded" class="x10-screen">
-    <AppLoader />
+    <AppSkeletonForm :title="$t('companyTitle')" :steps="COMPANY_STEPS.length" />
   </div>
-  <div v-else class="x10-wizard d-flex flex-column">
+  <div v-else class="x10-wizard x10-form-motion d-flex flex-column">
     <AppTopBar :title="$t('companyTitle')">
       <template #actions>
         <LogoutButton />

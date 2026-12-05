@@ -14,6 +14,9 @@ const editTo = computed(() => (verification.verified ? VerificationRoutes.editRe
 <template>
   <HomeShell role="influencer" tab="profile" :name="name" :photo="photo">
     <AppLoadGate :ready="ready" :failure="failure" @retry="reload">
+      <template #skeleton>
+        <AppSkeletonProfile />
+      </template>
       <InfluencerProfileView :name="name" :photo="photo" :verified="verification.verified" :edit-to="editTo" />
     </AppLoadGate>
   </HomeShell>

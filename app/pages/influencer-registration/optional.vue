@@ -18,7 +18,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="x10-optional-page d-flex flex-column">
+  <div class="x10-optional-page x10-form-motion d-flex flex-column">
     <AppTopBar :title="$t('regStepOptional')" />
     <div class="x10-optional-body">
       <template v-if="!registration.loaded">
@@ -28,7 +28,7 @@ onMounted(() => {
           :retry-label="$t('retry')"
           @retry="registration.load()"
         />
-        <AppLoader v-else />
+        <AppSkeletonForm v-else :fields="3" textarea />
       </template>
       <div v-else-if="!editable" class="d-flex align-center justify-center fill-height pa-6">
         <p class="text-body-large text-center">{{ $t('errorConflict') }}</p>

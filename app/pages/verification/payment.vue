@@ -95,7 +95,7 @@ onMounted(() => {
       :retry-label="t('retry')"
       @retry="verification.loadPaymentSettings()"
     />
-    <AppLoader v-else-if="settings === null" />
+    <AppSkeletonPayment v-else-if="settings === null" />
     <div v-else class="x10-content d-flex flex-column ga-5 px-6 py-5">
       <div class="bg-gold-gradient text-on-gold rounded-xl pa-5 text-center">
         <p class="text-label-large">{{ t('paymentAmount') }}</p>

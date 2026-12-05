@@ -3,6 +3,7 @@ import { failureMessage } from '~/core/errors/failure-message'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import { companyDestinationFor } from '~/features/company/company.routes'
 import { useCompanyStore } from '~/features/company/stores/company.store'
+import { COMPANY_STEPS } from '~/features/company/types/company.types'
 
 const company = useCompanyStore()
 const { translate } = useFailureFeedback()
@@ -30,6 +31,6 @@ onMounted(() => {
       :retry-label="$t('retry')"
       @retry="company.load()"
     />
-    <AppLoader v-else />
+    <AppSkeletonForm v-else :title="$t('companyTitle')" :steps="COMPANY_STEPS.length" />
   </div>
 </template>

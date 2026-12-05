@@ -57,7 +57,7 @@ useAuthListener(['register'], () => {
 
 <template>
   <AuthScaffold>
-    <v-form ref="form" validate-on="submit" @submit.prevent="submit">
+    <v-form ref="form" class="x10-form-motion" validate-on="submit" @submit.prevent="submit">
       <AuthHeader :title="$t('signupTitle')" :subtitle="$t('signupSubtitle')" />
       <v-text-field
         v-model="fullName"

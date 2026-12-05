@@ -32,7 +32,7 @@ onMounted(() => {
       :retry-label="t('retry')"
       @retry="support.loadInquiries()"
     />
-    <AppLoader v-else-if="loading && !support.inquiries.length" />
+    <AppSkeletonCardList v-else-if="loading && !support.inquiries.length" intro action />
     <div v-else class="x10-content d-flex flex-column ga-4 px-5 py-5">
       <p class="text-body-medium text-ink-secondary">{{ t('supportIntro') }}</p>
       <AppPrimaryButton :label="t('inquiryNew')" :icon="mdiPlus" @click="navigateTo(SupportRoutes.newInquiry)" />
@@ -49,7 +49,7 @@ onMounted(() => {
           :to="SupportRoutes.inquiry(item.id)"
           rounded="lg"
           border
-          class="py-3"
+          class="py-3 x10-reveal"
         >
           <v-list-item-title class="text-title-small">{{ item.subject }}</v-list-item-title>
           <v-list-item-subtitle class="mt-1">

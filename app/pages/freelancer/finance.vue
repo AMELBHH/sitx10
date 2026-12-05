@@ -19,6 +19,9 @@ const editTo = computed(() => (verification.verified ? VerificationRoutes.editRe
 <template>
   <HomeShell role="freelancer" tab="finance" :name="name" :photo="photo" :title="$t('homeNavFinance')">
     <AppLoadGate :ready="ready" :failure="failure" @retry="reload">
+      <template #skeleton>
+        <AppSkeletonFinance />
+      </template>
       <PlatformAccountCard />
       <AppFinancialAccountsCard :accounts="freelancer.financialAccounts" :attached="attached" :edit-to="editTo" />
     </AppLoadGate>

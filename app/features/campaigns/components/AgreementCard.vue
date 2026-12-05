@@ -15,7 +15,7 @@ const stage = computed(() => stageOf(props.ad.status))
 </script>
 
 <template>
-  <article class="x10-agreement d-flex flex-column ga-3">
+  <article class="x10-agreement x10-reveal d-flex flex-column ga-3">
     <div class="d-flex align-center ga-3">
       <span class="x10-agreement__avatar d-flex align-center justify-center flex-shrink-0">
         <v-icon :icon="mdiAccountOutline" size="20" />

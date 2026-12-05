@@ -49,10 +49,10 @@ describe('registration step header', () => {
   it('locks later steps until there is a registration', async () => {
     await load()
     const wrapper = await mountSuspended(RegistrationStepHeader)
-    const segments = wrapper.findAll('.x10-segment')
+    const segments = wrapper.findAll('.x10-steps__segment')
 
-    expect(segments[0]!.classes()).toContain('x10-segment--done')
-    expect(segments[1]!.classes()).toContain('x10-segment--locked')
+    expect(segments[0]!.classes()).toContain('x10-steps__segment--done')
+    expect(segments[1]!.classes()).toContain('x10-steps__segment--locked')
   })
 })
 

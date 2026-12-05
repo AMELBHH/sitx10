@@ -88,7 +88,7 @@ onMounted(() => {
 
 <template>
   <div v-if="current === null || view === null" class="x10-screen">
-    <AppLoader />
+    <AppSkeletonStatus :title="$t('flRegistrationTitle')" />
   </div>
   <div v-else class="x10-screen">
     <AppTopBar :title="$t('flRegistrationTitle')">

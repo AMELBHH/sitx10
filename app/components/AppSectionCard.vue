@@ -3,7 +3,7 @@ withDefaults(defineProps<{ title?: string; strong?: boolean }>(), { title: undef
 </script>
 
 <template>
-  <section class="x10-section-card d-flex flex-column ga-3" :class="{ 'x10-section-card--strong': strong }">
+  <section class="x10-section-card x10-reveal d-flex flex-column ga-3" :class="{ 'x10-section-card--strong': strong }">
     <div v-if="title || $slots.header" class="d-flex align-center ga-3">
       <slot name="header">
         <h2 class="x10-section-card__title">{{ title }}</h2>

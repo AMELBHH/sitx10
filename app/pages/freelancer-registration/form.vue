@@ -14,6 +14,7 @@ import ScopeStep from '~/features/freelancer-registration/components/steps/Scope
 import SpecialtiesStep from '~/features/freelancer-registration/components/steps/SpecialtiesStep.vue'
 import { useFreelancerGateGuard } from '~/features/freelancer-registration/composables/use-freelancer-gate-guard'
 import { freelancerDestinationFor } from '~/features/freelancer-registration/freelancer.routes'
+import { FREELANCER_STEPS } from '~/features/freelancer-registration/types/freelancer.types'
 import type { FreelancerStep } from '~/features/freelancer-registration/types/freelancer.types'
 
 const freelancer = useFreelancerGateGuard()
@@ -55,9 +56,9 @@ watch(
 
 <template>
   <div v-if="!freelancer.loaded" class="x10-screen">
-    <AppLoader />
+    <AppSkeletonForm :title="$t('flRegistrationTitle')" :steps="FREELANCER_STEPS.length" />
   </div>
-  <div v-else class="x10-wizard d-flex flex-column">
+  <div v-else class="x10-wizard x10-form-motion d-flex flex-column">
     <AppTopBar :title="$t('flRegistrationTitle')">
       <template #actions>
         <LogoutButton />
