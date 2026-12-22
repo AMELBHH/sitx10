@@ -61,6 +61,12 @@ export const createAuthService = (api: ApiClient, tokens: TokenStorage) => {
 
     hasSession: () => tokens.hasSession(),
 
-    logout: () => tokens.clear(),
+    logout: () => {
+      const refresh = tokens.refresh()
+      tokens.clear()
+      if (refresh) {
+        api.post(ApiEndpoints.logout, { auth: false, body: { refresh } }).catch(() => undefined)
+      }
+    },
   }
 }

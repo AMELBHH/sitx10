@@ -91,7 +91,7 @@ export const createCompanyService = (api: ApiClient) => {
         await api.delete(ApiEndpoints.companyImage)
       }),
 
-    uploadDocument: (upload: CompanyUpload): Promise<Result<CompanyDocument>> =>
+    uploadDocument: (upload: CompanyUpload, ocrText = ''): Promise<Result<CompanyDocument>> =>
       guard(async () => {
         const body = form({
           type: upload.type,
@@ -99,6 +99,7 @@ export const createCompanyService = (api: ApiClient) => {
           financialAccountId: upload.financialAccountId === null ? null : String(upload.financialAccountId),
           description: upload.description === '' ? null : upload.description,
           acceptUnreadable: upload.acceptUnreadable ? 'true' : null,
+          ocrText: ocrText === '' ? null : ocrText,
         })
         return companyDocumentSchema.parse(await api.post(ApiEndpoints.companyDocuments, { body }))
       }),

@@ -128,14 +128,9 @@ const toggleChoice = (value: string) => {
 }
 
 const setLevel = (code: string, level: LanguageLevel) => {
-  const next = { ...levels.value }
-  if (next[code] === level) {
-    delete next[code]
-  }
-  else {
-    next[code] = level
-  }
-  levels.value = next
+  levels.value = levels.value[code] === level
+    ? Object.fromEntries(Object.entries(levels.value).filter(([key]) => key !== code))
+    : { ...levels.value, [code]: level }
 }
 
 const accept = (picked: File | null, rules: FileRules) => {

@@ -13,6 +13,7 @@ export const ApiEndpoints = {
   selectRole: '/auth/select-role/',
   login: '/auth/token/',
   refresh: '/auth/refresh/',
+  logout: '/auth/logout/',
   passwordResetRequest: '/auth/password-reset/request/',
   passwordResetConfirm: '/auth/password-reset/confirm/',
 

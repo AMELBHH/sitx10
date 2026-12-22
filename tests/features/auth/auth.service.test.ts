@@ -31,6 +31,33 @@ describe('auth service', () => {
     expect(tokens.hasSession()).toBe(false)
   })
 
+  it('ends the session on the server when logging out', () => {
+    const tokens = memoryTokens('a', 'r')
+    const { api, calls } = fakeApi(() => null)
+    createAuthService(api, tokens).logout()
+
+    expect(tokens.hasSession()).toBe(false)
+    expect(calls).toEqual([{ method: 'POST', path: ApiEndpoints.logout, body: { refresh: 'r' } }])
+  })
+
+  it('logs out locally even when the server cannot be reached', async () => {
+    const tokens = memoryTokens('a', 'r')
+    const { api } = fakeApi(() => {
+      throw new Error('offline')
+    })
+    createAuthService(api, tokens).logout()
+    await Promise.resolve()
+
+    expect(tokens.hasSession()).toBe(false)
+  })
+
+  it('skips the server call when there is no session', () => {
+    const { api, calls } = fakeApi(() => null)
+    createAuthService(api, memoryTokens()).logout()
+
+    expect(calls).toEqual([])
+  })
+
   it('fails when the response shape is wrong', async () => {
     const { api } = fakeApi(() => ({ nothing: true }))
     const result = await createAuthService(api, memoryTokens()).register({
