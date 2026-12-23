@@ -7,6 +7,7 @@ import RegistrationStepHeader from '~/features/influencer-registration/component
 import AccountsStep from '~/features/influencer-registration/components/steps/AccountsStep.vue'
 import ContactStep from '~/features/influencer-registration/components/steps/ContactStep.vue'
 import FinancialStep from '~/features/influencer-registration/components/steps/FinancialStep.vue'
+import OptionalStep from '~/features/influencer-registration/components/steps/OptionalStep.vue'
 import PersonalStep from '~/features/influencer-registration/components/steps/PersonalStep.vue'
 import ProfileStep from '~/features/influencer-registration/components/steps/ProfileStep.vue'
 import ReviewStep from '~/features/influencer-registration/components/steps/ReviewStep.vue'
@@ -27,6 +28,7 @@ const STEPS: Record<RegistrationStep, Component> = {
   profile: ProfileStep,
   contact: ContactStep,
   accounts: AccountsStep,
+  optional: OptionalStep,
   financial: FinancialStep,
   review: ReviewStep,
 }

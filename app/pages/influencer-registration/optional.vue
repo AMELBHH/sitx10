@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { failureMessage } from '~/core/errors/failure-message'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
-import RegistrationOptionalEditor from '~/features/influencer-registration/components/RegistrationOptionalEditor.vue'
+import OptionalStep from '~/features/influencer-registration/components/steps/OptionalStep.vue'
 import { canEditOptional } from '~/features/influencer-registration/registration.access'
 import { useRegistrationStore } from '~/features/influencer-registration/stores/registration.store'
 
@@ -33,7 +33,7 @@ onMounted(() => {
       <div v-else-if="!editable" class="d-flex align-center justify-center fill-height pa-6">
         <p class="text-body-large text-center">{{ $t('errorConflict') }}</p>
       </div>
-      <RegistrationOptionalEditor v-else />
+      <OptionalStep v-else :in-wizard="false" />
     </div>
   </div>
 </template>
