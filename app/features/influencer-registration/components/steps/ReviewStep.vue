@@ -89,17 +89,21 @@ const buildSections = (current: Registration): Section[] => {
     {
       step: 'accounts',
       title: t('regStepSocial'),
-      rows: [
-        ...registration.socialAccounts.map(
-          (account) =>
+      rows: registration.socialAccounts.map(
+        (account) =>
+          [
+            platformLabel(t, account.platform),
             [
-              platformLabel(t, account.platform),
-              [
-                ...(account.accountName !== '' ? [account.accountName] : []),
-                ...(account.followers > 0 ? [t('followersCount', { count: String(account.followers) })] : []),
-              ].join(' · '),
-            ] as const,
-        ),
+              ...(account.accountName !== '' ? [account.accountName] : []),
+              ...(account.followers > 0 ? [t('followersCount', { count: String(account.followers) })] : []),
+            ].join(' · '),
+          ] as const,
+      ),
+    },
+    {
+      step: 'optional',
+      title: t('regStepOptional'),
+      rows: [
         [t('regBio'), optional.bio],
         [t('regContentTypesTitle'), join(optional.contentTypes.map((id) => adContentTypeLabel(t, id)))],
         [t('regPortfolioTitle'), registration.portfolio.length === 0 ? '' : String(registration.portfolio.length)],

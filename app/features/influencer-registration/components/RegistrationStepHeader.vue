@@ -13,7 +13,9 @@ const segments = computed<StepSegment[]>(() =>
   REGISTRATION_STEPS.map((step, index) => ({
     key: step,
     label: t(REGISTRATION_STEP_LABELS[step]),
-    state: index <= current.value ? 'done' : (index <= allowed.value ? 'open' : 'locked'),
+    state: index <= current.value
+      ? (step === 'optional' ? 'accent' : 'done')
+      : (index <= allowed.value ? 'open' : 'locked'),
   })),
 )
 </script>
