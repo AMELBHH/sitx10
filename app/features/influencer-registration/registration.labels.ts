@@ -14,7 +14,6 @@ export const REGISTRATION_STEP_LABELS: Readonly<Record<RegistrationStep, string>
   profile: 'regStepProfile',
   contact: 'regStepContact',
   accounts: 'regStepSocial',
-  optional: 'regStepOptional',
   financial: 'regStepFinancial',
   review: 'regStepReview',
 }

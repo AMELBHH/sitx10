@@ -3,6 +3,7 @@ import { NATIONAL_ID_LENGTH, totals100 } from '~/features/influencer-registratio
 import type {
   Audience,
   ContactInfo,
+  OptionalInfo,
   PersonalInfo,
   ProfileInfo,
   Registration,
@@ -33,6 +34,12 @@ export const canEditOptional = (registration: Registration) => registration.isCu
 
 export const hasSaved = (registration: Registration, section: RegistrationSection) =>
   deepEqual(registration[section.kind], section)
+
+export const withOptionalFields = (registration: Registration, bio: string, contentTypes: readonly string[]): OptionalInfo => ({
+  ...registration.optional,
+  bio,
+  contentTypes: [...contentTypes],
+})
 
 export const withoutImage = (registration: Registration): Registration => ({
   ...registration,

@@ -27,7 +27,7 @@ export type DocumentType = (typeof DOCUMENT_TYPES)[number]
 export const MEETING_STATUSES = ['scheduled', 'completed', 'noShow', 'cancelled', 'unknown'] as const
 export type MeetingStatus = (typeof MEETING_STATUSES)[number]
 
-export const REGISTRATION_STEPS = ['personal', 'profile', 'contact', 'accounts', 'optional', 'financial', 'review'] as const
+export const REGISTRATION_STEPS = ['personal', 'profile', 'contact', 'accounts', 'financial', 'review'] as const
 export type RegistrationStep = (typeof REGISTRATION_STEPS)[number]
 
 export const REGISTRATION_ACTIONS = [

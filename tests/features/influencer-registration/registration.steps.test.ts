@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '~/core/api/api-client'
 import { ApiEndpoints } from '~/core/api/endpoints'
 import AppRankedPicker from '~/components/form/AppRankedPicker.vue'
+import RegistrationOptionalEditor from '~/features/influencer-registration/components/RegistrationOptionalEditor.vue'
 import RegistrationStepHeader from '~/features/influencer-registration/components/RegistrationStepHeader.vue'
 import AccountsStep from '~/features/influencer-registration/components/steps/AccountsStep.vue'
 import ContactStep from '~/features/influencer-registration/components/steps/ContactStep.vue'
 import FinancialStep from '~/features/influencer-registration/components/steps/FinancialStep.vue'
-import OptionalStep from '~/features/influencer-registration/components/steps/OptionalStep.vue'
 import PersonalStep from '~/features/influencer-registration/components/steps/PersonalStep.vue'
 import ProfileStep from '~/features/influencer-registration/components/steps/ProfileStep.vue'
 import ReviewStep from '~/features/influencer-registration/components/steps/ReviewStep.vue'
@@ -51,6 +51,7 @@ describe('registration step header', () => {
     const wrapper = await mountSuspended(RegistrationStepHeader)
     const segments = wrapper.findAll('.x10-steps__segment')
 
+    expect(segments).toHaveLength(6)
     expect(segments[0]!.classes()).toContain('x10-steps__segment--done')
     expect(segments[1]!.classes()).toContain('x10-steps__segment--locked')
   })
@@ -235,36 +236,58 @@ describe('financial step', () => {
   })
 })
 
-describe('optional step', () => {
-  it('blocks unbalanced percentages and lets the step be skipped', async () => {
-    const { store, calls } = await load(withRegistration())
-    store.goTo('optional')
-    const wrapper = await mountSuspended(OptionalStep)
-    const t = wrapper.vm.$t
-    const before = calls.length
+describe('accounts step extras', () => {
+  const withAccount = (extra: (call: Call) => unknown = () => undefined) =>
+    withRegistration((call) => {
+      if (call.method === 'GET' && call.path === ApiEndpoints.socialAccounts(5)) {
+        return [{ id: 3, platform: 'youtube', url: 'https://youtube.com/@amel', accountName: 'Amel', followers: 1200, source: 'auto' }]
+      }
+      return extra(call)
+    })
 
-    const fields = wrapper.findAll('.x10-percent input')
-    await fields[0]!.setValue('50')
-    await button(wrapper, t('saveAndContinue')).trigger('click')
-    expect(wrapper.text()).toContain(t('audienceMustTotal'))
-    expect(calls.length).toBe(before)
+  it('saves the bio and ad content with the accounts, then moves on', async () => {
+    const { store, calls } = await load(withAccount((call) => (call.method === 'PATCH' ? registrationJson({ bio: 'صانعة محتوى' }) : undefined)))
+    store.goTo('accounts')
+    const wrapper = await mountSuspended(AccountsStep)
+    await wrapper.find('textarea').setValue('صانعة محتوى')
+    await button(wrapper, wrapper.vm.$t('next')).trigger('click')
+    await flushPromises()
 
-    await button(wrapper, t('regSkipOptional')).trigger('click')
+    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { bio: 'صانعة محتوى', contentTypes: [] } })
     expect(store.step).toBe('financial')
   })
 
-  it('saves the audience with the default country', async () => {
-    const { store, calls } = await load(withRegistration((call) => (call.method === 'PATCH' ? registrationJson() : undefined)))
-    store.goTo('optional')
-    const wrapper = await mountSuspended(OptionalStep)
-    await button(wrapper, wrapper.vm.$t('saveAndContinue')).trigger('click')
+  it('moves on without saving when nothing changed', async () => {
+    const { store, calls } = await load(withAccount())
+    store.goTo('accounts')
+    const wrapper = await mountSuspended(AccountsStep)
+    await button(wrapper, wrapper.vm.$t('next')).trigger('click')
     await flushPromises()
 
-    expect(calls.at(-1)).toMatchObject({
-      method: 'PATCH',
-      body: { audience: { countries: [{ country: 'DZ', percent: 100, regions: [] }] } },
-    })
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
     expect(store.step).toBe('financial')
+  })
+
+  it('no longer asks for the audience', async () => {
+    await load(withAccount())
+    const wrapper = await mountSuspended(AccountsStep)
+
+    expect(wrapper.text()).toContain(wrapper.vm.$t('regPortfolioTitle'))
+    expect(wrapper.text()).not.toContain(wrapper.vm.$t('regAudienceTitle'))
+  })
+})
+
+describe('optional page editor', () => {
+  it('saves the bio and stays on the page', async () => {
+    const { store, calls } = await load(withRegistration((call) => (call.method === 'PATCH' ? registrationJson({ bio: 'نبذة' }) : undefined)))
+    const before = store.step
+    const wrapper = await mountSuspended(RegistrationOptionalEditor)
+    await wrapper.find('textarea').setValue('نبذة')
+    await button(wrapper, wrapper.vm.$t('save')).trigger('click')
+    await flushPromises()
+
+    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { bio: 'نبذة' } })
+    expect(store.step).toBe(before)
   })
 })
 
@@ -273,7 +296,7 @@ describe('review step', () => {
     const { store, calls } = await load(withRegistration())
     store.goTo('review')
     const wrapper = await mountSuspended(ReviewStep)
-    expect(wrapper.findAll('.x10-review')).toHaveLength(6)
+    expect(wrapper.findAll('.x10-review')).toHaveLength(5)
 
     await button(wrapper, wrapper.vm.$t('submit')).trigger('click')
     expect(wrapper.text()).toContain(wrapper.vm.$t('acceptAllConsents'))

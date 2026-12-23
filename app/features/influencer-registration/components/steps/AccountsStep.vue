@@ -11,7 +11,8 @@ import { isOcrUnavailable, isUnrecognized } from '~/core/registration/scan-error
 import { ltr, req } from '~/core/utils/text'
 import RegistrationAccountCard from '~/features/influencer-registration/components/RegistrationAccountCard.vue'
 import RegistrationAccountDetailsForm from '~/features/influencer-registration/components/RegistrationAccountDetailsForm.vue'
-import { needsDetails } from '~/features/influencer-registration/registration.access'
+import RegistrationOptionalFields from '~/features/influencer-registration/components/RegistrationOptionalFields.vue'
+import { needsDetails, withOptionalFields } from '~/features/influencer-registration/registration.access'
 import { useRegistrationStore } from '~/features/influencer-registration/stores/registration.store'
 import type { SocialAccount } from '~/features/influencer-registration/types/registration.types'
 
@@ -31,9 +32,12 @@ const asking = shallowRef<SocialAccount | null>(null)
 const editing = shallowRef<SocialAccount | null>(null)
 const askOpen = ref(false)
 const detailsOpen = ref(false)
+const bio = ref(registration.registration?.optional.bio ?? '')
+const contentTypes = ref<string[]>([...(registration.registration?.optional.contentTypes ?? [])])
 
 const compact = computed(() => new Intl.NumberFormat(`${locale.value}-u-nu-latn`, { notation: 'compact' }))
 const adding = computed(() => registration.isLoadingFor('addSocial'))
+const saving = computed(() => registration.isLoadingFor('saveSection'))
 const missingDetails = computed(() => registration.socialAccounts.some(needsDetails))
 const linkable = computed(() => registration.linkablePlatforms)
 
@@ -68,7 +72,12 @@ const next = () => {
     showErrors.value = true
     return
   }
-  registration.next()
+  const current = registration.registration
+  if (current === null) {
+    registration.next()
+    return
+  }
+  registration.saveSection(withOptionalFields(current, bio.value, contentTypes.value))
 }
 
 const openDetails = (account: SocialAccount) => {
@@ -163,7 +172,13 @@ watch(
       }
       return
     }
-    if ((registration.didFail('refreshSocial') || registration.didFail('deleteSocial') || registration.didFail('linkSocial')) && failure) {
+    if (
+      (registration.didFail('refreshSocial')
+        || registration.didFail('deleteSocial')
+        || registration.didFail('linkSocial')
+        || registration.didFail('saveSection'))
+      && failure
+    ) {
       showRegistrationFailure(failure)
     }
   },
@@ -228,6 +243,8 @@ watch(
       {{ $t('socialAccountsEmpty') }}
     </p>
     <p v-if="showErrors && missingDetails" class="text-body-small text-error mt-3 mb-0">{{ $t('regSocialNeedsDetails') }}</p>
+    <RegistrationOptionalFields v-model:bio="bio" v-model:content-types="contentTypes" />
+    <div class="mt-6" />
     <v-bottom-sheet v-model="askOpen">
       <v-card rounded="t-xxl" :border="false">
         <div class="x10-drag-handle mx-auto my-3" />
@@ -256,7 +273,7 @@ watch(
       />
     </AppFormSheet>
     <template #actions>
-      <AppStepActions show-back :next-label="$t('next')" @back="registration.back()" @next="next" />
+      <AppStepActions show-back :next-label="$t('next')" :loading="saving" @back="registration.back()" @next="next" />
     </template>
   </AppStepBody>
 </template>

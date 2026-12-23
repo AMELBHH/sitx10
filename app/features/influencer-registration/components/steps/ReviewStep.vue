@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { mdiAlertCircleOutline, mdiClipboardCheckOutline } from '@mdi/js'
-import { countryName } from '~/core/catalog/countries'
 import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import { institutionLabel, platformLabel } from '~/core/registration/registration.labels'
-import { percentText } from '~/core/utils/percent'
 import { ltr, req } from '~/core/utils/text'
 import { IDENTITY_DOCUMENTS, LEVEL_PERCENT } from '~/features/influencer-registration/registration.catalog'
 import {
@@ -37,7 +35,6 @@ const showErrors = ref(false)
 const missing = shallowRef<readonly SubmitMissing[]>([])
 
 const allAccepted = computed(() => acceptedPrivacy.value && acceptedTerms.value)
-const language = computed(() => locale.value.slice(0, 2))
 const separator = computed(() => t('listSeparator'))
 
 const join = (items: readonly string[]) => items.join(separator.value)
@@ -92,26 +89,18 @@ const buildSections = (current: Registration): Section[] => {
     {
       step: 'accounts',
       title: t('regStepSocial'),
-      rows: registration.socialAccounts.map(
-        (account) =>
-          [
-            platformLabel(t, account.platform),
-            [
-              ...(account.accountName !== '' ? [account.accountName] : []),
-              ...(account.followers > 0 ? [t('followersCount', { count: String(account.followers) })] : []),
-            ].join(' · '),
-          ] as const,
-      ),
-    },
-    {
-      step: 'optional',
-      title: t('regStepOptional'),
       rows: [
+        ...registration.socialAccounts.map(
+          (account) =>
+            [
+              platformLabel(t, account.platform),
+              [
+                ...(account.accountName !== '' ? [account.accountName] : []),
+                ...(account.followers > 0 ? [t('followersCount', { count: String(account.followers) })] : []),
+              ].join(' · '),
+            ] as const,
+        ),
         [t('regBio'), optional.bio],
-        [
-          t('audCountries'),
-          join(optional.audience.countries.map((share) => `${countryName(share.country, language.value)} ${ltr(`${percentText(share.percent)}%`)}`)),
-        ],
         [t('regContentTypesTitle'), join(optional.contentTypes.map((id) => adContentTypeLabel(t, id)))],
         [t('regPortfolioTitle'), registration.portfolio.length === 0 ? '' : String(registration.portfolio.length)],
       ],
