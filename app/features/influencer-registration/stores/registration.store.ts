@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/core/api/use-api'
-import type { FinancialAccount } from '~/core/registration/registration.types'
+import type { FinancialAccount, SocialPlatform } from '~/core/registration/registration.types'
+import { openPhylloConnect } from '~/core/social/phyllo-connect'
 import { useRequestState } from '~/core/store/run'
 import type { Result } from '~/core/utils/result'
 import type { User } from '~/features/auth/types/auth.types'
@@ -33,6 +34,7 @@ import { createAddRegistrationFinancialAccountUseCase } from '~/features/influen
 import { createAddSocialAccountUseCase } from '~/features/influencer-registration/usecases/add-social-account.usecase'
 import { createApplySocialScreenshotUseCase } from '~/features/influencer-registration/usecases/apply-social-screenshot.usecase'
 import { cleanRegistrationSection } from '~/features/influencer-registration/usecases/clean-registration-section'
+import { createLinkSocialAccountUseCase } from '~/features/influencer-registration/usecases/link-social-account.usecase'
 import { createScanAudienceUseCase } from '~/features/influencer-registration/usecases/scan-audience.usecase'
 import { createReadRegistrationFinancialDocumentUseCase } from '~/features/influencer-registration/usecases/read-registration-financial-document.usecase'
 import { createSaveRegistrationSectionUseCase } from '~/features/influencer-registration/usecases/save-registration-section.usecase'
@@ -50,6 +52,7 @@ export const useRegistrationStore = defineStore('registration', () => {
   const saveRegistrationSection = createSaveRegistrationSectionUseCase(service)
   const uploadRegistrationPhoto = createUploadRegistrationPhotoUseCase(service)
   const addSocial = createAddSocialAccountUseCase(service)
+  const linkSocial = createLinkSocialAccountUseCase(service, openPhylloConnect)
   const updateSocial = createUpdateSocialAccountUseCase(service)
   const socialScreenshot = createApplySocialScreenshotUseCase(service)
   const addPortfolio = createAddPortfolioItemUseCase(service)
@@ -66,6 +69,7 @@ export const useRegistrationStore = defineStore('registration', () => {
   const registration = shallowRef<Registration | null>(null)
   const account = shallowRef<User | null>(null)
   const socialAccounts = shallowRef<readonly SocialAccount[]>([])
+  const linkablePlatforms = shallowRef<readonly SocialPlatform[]>([])
   const portfolio = shallowRef<readonly PortfolioItem[]>([])
   const financialAccounts = shallowRef<readonly FinancialAccount[]>([])
   const documents = shallowRef<readonly RegistrationDocument[]>([])
@@ -141,6 +145,7 @@ export const useRegistrationStore = defineStore('registration', () => {
     registration.value = null
     account.value = null
     socialAccounts.value = []
+    linkablePlatforms.value = []
     portfolio.value = []
     financialAccounts.value = []
     documents.value = []
@@ -298,6 +303,34 @@ export const useRegistrationStore = defineStore('registration', () => {
     await save('addSocial', () => addSocial({ registrationId: id, url }), (added) => {
       socialAccounts.value = [...socialAccounts.value, added]
     })
+  }
+
+  const loadLinking = async () => {
+    const id = registration.value?.id
+    if (id === undefined) {
+      return
+    }
+    const result = await service.linkingOptions(id)
+    linkablePlatforms.value = result.ok && result.value.enabled ? result.value.platforms : []
+  }
+
+  const linkSocialAccount = async (platform: SocialPlatform, locale: string) => {
+    const id = registration.value?.id
+    if (id === undefined) {
+      return
+    }
+    await save(
+      'linkSocial',
+      () => linkSocial({ registrationId: id, platform, locale }),
+      (linked) => {
+        if (linked !== null) {
+          socialAccounts.value = socialAccounts.value.some((item) => item.id === linked.id)
+            ? replaceAccount(socialAccounts.value, linked)
+            : [...socialAccounts.value, linked]
+        }
+      },
+      platform,
+    )
   }
 
   const updateSocialAccount = (id: number, accountName: string, followers: number) =>
@@ -472,6 +505,7 @@ export const useRegistrationStore = defineStore('registration', () => {
     registration,
     account,
     socialAccounts,
+    linkablePlatforms,
     portfolio,
     financialAccounts,
     documents,
@@ -499,6 +533,8 @@ export const useRegistrationStore = defineStore('registration', () => {
     uploadPhoto,
     deletePhoto,
     addSocialAccount,
+    loadLinking,
+    linkSocialAccount,
     updateSocialAccount,
     refreshSocialAccount,
     applySocialScreenshot,

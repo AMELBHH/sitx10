@@ -21,6 +21,9 @@ const subtitle = computed(() =>
   [platformLabel(t, props.account.platform), ...(props.followersText !== '' ? [props.followersText] : [])].join(' · '),
 )
 const badge = computed(() => {
+  if (props.account.linked) {
+    return { color: 'success', text: t('regSocialLinked') }
+  }
   if (props.account.source === 'auto') {
     return { color: 'success', text: t('regSocialAuto') }
   }

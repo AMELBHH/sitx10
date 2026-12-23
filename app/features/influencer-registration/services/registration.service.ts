@@ -1,7 +1,8 @@
 import type { ApiClient } from '~/core/api/api-client'
 import { ApiEndpoints } from '~/core/api/endpoints'
 import { financialAccountSchema, institutionAccountSchema, listOf } from '~/core/registration/registration.schemas'
-import type { FinancialAccount } from '~/core/registration/registration.types'
+import type { FinancialAccount, SocialPlatform } from '~/core/registration/registration.types'
+import type { PhylloSession } from '~/core/social/phyllo-connect'
 import { guard } from '~/core/utils/result'
 import type { Result } from '~/core/utils/result'
 import { userSchema } from '~/features/auth/services/auth.schemas'
@@ -13,6 +14,8 @@ import {
   sectionPayload,
 } from '~/features/influencer-registration/services/registration.payloads'
 import {
+  connectSessionSchema,
+  linkingOptionsSchema,
   meetingSchema,
   portfolioItemSchema,
   registrationDocumentSchema,
@@ -20,6 +23,7 @@ import {
   socialAccountSchema,
 } from '~/features/influencer-registration/services/registration.schemas'
 import type {
+  LinkingOptions,
   PortfolioDraft,
   PortfolioItem,
   Registration,
@@ -124,6 +128,17 @@ export const createRegistrationService = (api: ApiClient) => {
 
     updateSocialAccount: (id: number, accountName: string, followers: number): Promise<Result<SocialAccount>> =>
       guard(async () => social(await api.patch(ApiEndpoints.socialAccount(id), { body: { accountName, followers } }))),
+
+    linkingOptions: (registrationId: number): Promise<Result<LinkingOptions>> =>
+      guard(async () => linkingOptionsSchema.parse(await api.get(ApiEndpoints.socialConnect(registrationId)))),
+
+    createConnectSession: (registrationId: number, platform: SocialPlatform): Promise<Result<PhylloSession>> =>
+      guard(async () =>
+        connectSessionSchema.parse(await api.post(ApiEndpoints.socialConnect(registrationId), { body: { platform } })),
+      ),
+
+    linkSocialAccount: (registrationId: number, accountId: string): Promise<Result<SocialAccount>> =>
+      guard(async () => social(await api.post(ApiEndpoints.socialLink(registrationId), { body: { accountId } }))),
 
     refreshSocialAccount: (id: number): Promise<Result<SocialAccount>> =>
       guard(async () => social(await api.post(ApiEndpoints.refreshSocialAccount(id)))),

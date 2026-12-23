@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { VERIFICATION_STATUSES } from '~/core/enums/verification-status'
 import { scannedFieldsSchema } from '~/core/registration/registration.schemas'
 import { DOCUMENT_CHECKS, SOCIAL_PLATFORMS } from '~/core/registration/registration.types'
+import type { SocialPlatform } from '~/core/registration/registration.types'
+import type { PhylloSession } from '~/core/social/phyllo-connect'
 import { jsonBool, jsonDate, jsonEnum, jsonInt, jsonOptionalInt, jsonString, jsonStrings } from '~/core/utils/schema'
 import { emptyAudience } from '~/features/influencer-registration/registration.catalog'
 import {
@@ -15,6 +17,8 @@ import {
 import type {
   Audience,
   ContentLanguage,
+  LinkingOptions,
+  PlatformAudience,
   PortfolioItem,
   Registration,
   RegistrationDocument,
@@ -39,6 +43,24 @@ const maybeEnum = <const T extends readonly string[]>(values: T) =>
     .unknown()
     .optional()
     .transform((value): T[number] | null => (values.includes(value as T[number]) ? (value as T[number]) : null))
+
+const isPlatform = (value: string): value is SocialPlatform => (SOCIAL_PLATFORMS as readonly string[]).includes(value)
+
+const keyShares = (value: unknown) => records(value).map((item) => ({ key: text(item.key), percent: number(item.percent) }))
+
+const platformAudience = z
+  .unknown()
+  .optional()
+  .transform((value): PlatformAudience | null =>
+    isRecord(value)
+      ? {
+          countries: records(value.countries).map((item) => ({ country: text(item.country), percent: number(item.percent) })),
+          cities: records(value.cities).map((item) => ({ name: text(item.name), percent: number(item.percent) })),
+          gender: keyShares(value.gender),
+          ages: keyShares(value.ages),
+        }
+      : null,
+  )
 
 const sharesFrom = (value: unknown): Shares =>
   Object.fromEntries(records(value).map((item) => [String(item.key), number(item.percent)]))
@@ -162,8 +184,18 @@ export const socialAccountSchema = z
     lastSyncedAt: jsonDate,
     verified: jsonBool,
     hasScreenshot: jsonBool,
+    linked: jsonBool,
+    audience: platformAudience,
   })
   .transform((json): SocialAccount => json)
+
+export const linkingOptionsSchema = z
+  .object({ enabled: jsonBool, platforms: jsonStrings })
+  .transform((json): LinkingOptions => ({ enabled: json.enabled, platforms: json.platforms.filter(isPlatform) }))
+
+export const connectSessionSchema = z
+  .object({ userId: jsonString, token: jsonString, environment: jsonString, workPlatformId: jsonString })
+  .transform((json): PhylloSession => ({ ...json, workPlatformId: json.workPlatformId === '' ? null : json.workPlatformId }))
 
 export const portfolioItemSchema = z
   .object({

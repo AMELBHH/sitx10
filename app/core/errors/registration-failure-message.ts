@@ -14,6 +14,13 @@ const CODE_ERRORS: Readonly<Record<string, string>> = {
   ocr_unavailable: 'ocrUnavailable',
   screenshot_wrong_platform: 'screenshotWrongPlatform',
   screenshot_wrong_account: 'screenshotWrongAccount',
+  link_required: 'regSocialLinkRequired',
+  linked_account: 'regSocialLinkedAccount',
+  platform_not_supported: 'regSocialPlatformUnsupported',
+  phyllo_not_configured: 'regSocialLinkUnavailable',
+  phyllo_unavailable: 'regSocialLinkUnavailable',
+  phyllo_error: 'regSocialLinkUnavailable',
+  link_window_unavailable: 'regSocialLinkUnavailable',
 }
 
 const keyFor = (failure: Failure): string | null => {

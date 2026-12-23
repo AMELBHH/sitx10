@@ -5,6 +5,7 @@ import { PLATFORM_ICONS, platformLabel } from '~/core/registration/registration.
 import { formatNumber } from '~/core/utils/format'
 import { percentText } from '~/core/utils/percent'
 import { useCategoryCatalog } from '~/features/catalog/category-catalog.store'
+import RegistrationPlatformAudience from '~/features/influencer-registration/components/RegistrationPlatformAudience.vue'
 import { AUDIENCE_AGES } from '~/features/influencer-registration/registration.catalog'
 import { ageLabel, languageKey, LEVEL_LABELS, regionLabel } from '~/features/influencer-registration/registration.labels'
 import { useRegistrationStore } from '~/features/influencer-registration/stores/registration.store'
@@ -32,6 +33,7 @@ const followers = (account: SocialAccount) =>
   account.followers > 0 ? formatNumber(account.followers, locale.value, { notation: 'compact' }) : ''
 
 const audience = computed(() => current.value?.optional.audience ?? null)
+const linkedAccounts = computed(() => registration.socialAccounts.filter((account) => account.linked))
 
 const ages = computed(() =>
   AUDIENCE_AGES.flatMap((id) => {
@@ -126,6 +128,14 @@ const addressLanguages = computed(() => (current.value?.profile.addressLanguages
         </template>
       </AppLinkRow>
     </div>
+  </AppSectionCard>
+
+  <AppSectionCard
+    v-for="account in linkedAccounts"
+    :key="`audience-${account.id}`"
+    :title="t('profilePlatformAudience', { platform: platformLabel(t, account.platform) })"
+  >
+    <RegistrationPlatformAudience :audience="account.audience" />
   </AppSectionCard>
 
   <AppSectionCard v-if="hasAudience" :title="t('profileAudience')">

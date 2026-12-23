@@ -38,6 +38,7 @@ export const REGISTRATION_ACTIONS = [
   'updateSocial',
   'refreshSocial',
   'deleteSocial',
+  'linkSocial',
   'addPortfolio',
   'deletePortfolio',
   'uploadPhoto',
@@ -137,6 +138,23 @@ export type Registration = {
   readonly updatedAt: Date | null
 }
 
+export type AudienceShare = {
+  readonly key: string
+  readonly percent: number
+}
+
+export type PlatformAudience = {
+  readonly countries: readonly { readonly country: string; readonly percent: number }[]
+  readonly cities: readonly { readonly name: string; readonly percent: number }[]
+  readonly gender: readonly AudienceShare[]
+  readonly ages: readonly AudienceShare[]
+}
+
+export type LinkingOptions = {
+  readonly enabled: boolean
+  readonly platforms: readonly SocialPlatform[]
+}
+
 export type SocialAccount = {
   readonly id: number
   readonly platform: SocialPlatform
@@ -150,6 +168,8 @@ export type SocialAccount = {
   readonly lastSyncedAt: Date | null
   readonly verified: boolean
   readonly hasScreenshot: boolean
+  readonly linked: boolean
+  readonly audience: PlatformAudience | null
 }
 
 export type PortfolioItem = {

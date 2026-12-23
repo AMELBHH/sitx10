@@ -6,7 +6,7 @@ import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import { useSnackbar } from '~/core/feedback/use-snackbar'
 import { pickScreenshot } from '~/core/files/pickers'
 import { MAX_SCAN_ATTEMPTS } from '~/core/registration/registration.catalog'
-import { platformLabel } from '~/core/registration/registration.labels'
+import { PLATFORM_ICONS, platformLabel } from '~/core/registration/registration.labels'
 import { isOcrUnavailable, isUnrecognized } from '~/core/registration/scan-errors'
 import { ltr, req } from '~/core/utils/text'
 import RegistrationAccountCard from '~/features/influencer-registration/components/RegistrationAccountCard.vue'
@@ -16,6 +16,7 @@ import { useRegistrationStore } from '~/features/influencer-registration/stores/
 import type { SocialAccount } from '~/features/influencer-registration/types/registration.types'
 
 const URL_HINT = 'https://instagram.com/...'
+const OTHER_URL_HINT = 'https://t.me/...'
 
 const registration = useRegistrationStore()
 const { t, locale } = useI18n()
@@ -34,6 +35,11 @@ const detailsOpen = ref(false)
 const compact = computed(() => new Intl.NumberFormat(`${locale.value}-u-nu-latn`, { notation: 'compact' }))
 const adding = computed(() => registration.isLoadingFor('addSocial'))
 const missingDetails = computed(() => registration.socialAccounts.some(needsDetails))
+const linkable = computed(() => registration.linkablePlatforms)
+
+onMounted(() => {
+  registration.loadLinking()
+})
 
 const followersText = (account: SocialAccount) =>
   account.followers > 0 ? t('followersCount', { count: ltr(compact.value.format(account.followers)) }) : ''
@@ -145,7 +151,11 @@ watch(
     }
     if (registration.didFail('addSocial') && failure) {
       const field = fieldError(failure, 'url')
-      if (field !== null) {
+      if (failure.code === 'link_required') {
+        urlError.value = t('regSocialLinkRequired')
+        registration.loadLinking()
+      }
+      else if (field !== null) {
         urlError.value = field === 'duplicate' ? t('regSocialDuplicate') : t('urlInvalid')
       }
       else {
@@ -153,7 +163,7 @@ watch(
       }
       return
     }
-    if ((registration.didFail('refreshSocial') || registration.didFail('deleteSocial')) && failure) {
+    if ((registration.didFail('refreshSocial') || registration.didFail('deleteSocial') || registration.didFail('linkSocial')) && failure) {
       showRegistrationFailure(failure)
     }
   },
@@ -163,13 +173,31 @@ watch(
 <template>
   <AppStepBody required-note>
     <AppSectionTitle :title="req($t('regSocialTitle'))" :subtitle="$t('regSocialAutoHint')" />
+    <div v-if="linkable.length" class="mb-6">
+      <p class="text-title-small ma-0">{{ $t('regSocialLinkTitle') }}</p>
+      <p class="text-body-small mt-1 mb-3">{{ $t('regSocialLinkHint') }}</p>
+      <div class="d-flex flex-wrap ga-2">
+        <v-btn
+          v-for="platform in linkable"
+          :key="platform"
+          variant="tonal"
+          :prepend-icon="PLATFORM_ICONS[platform]"
+          :disabled="registration.isLoading"
+          @click="registration.linkSocialAccount(platform, locale)"
+        >
+          <AppLoader v-if="registration.isLoadingFor('linkSocial', platform)" small />
+          <span v-else>{{ $t('regSocialLinkWith', { platform: platformLabel($t, platform) }) }}</span>
+        </v-btn>
+      </div>
+      <p v-if="linkable.includes('instagram')" class="text-body-small mt-2 mb-0">{{ $t('regSocialInstagramPro') }}</p>
+    </div>
     <div class="d-flex align-start ga-2">
       <v-text-field
         class="x10-ltr flex-grow-1"
         type="url"
         :model-value="url"
-        :label="$t('regSocialUrlLabel')"
-        :placeholder="URL_HINT"
+        :label="linkable.length ? $t('regSocialOtherUrlLabel') : $t('regSocialUrlLabel')"
+        :placeholder="linkable.length ? OTHER_URL_HINT : URL_HINT"
         :error-messages="urlError ?? undefined"
         @update:model-value="onUrl"
         @keydown.enter.prevent="add"

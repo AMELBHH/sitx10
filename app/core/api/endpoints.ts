@@ -25,6 +25,8 @@ export const ApiEndpoints = {
   submitRegistration: (id: number) => `${registration(id)}submit/`,
   profileImage: (id: number) => `${registration(id)}profile-image/`,
   socialAccounts: (registrationId: number) => `${registration(registrationId)}social-accounts/`,
+  socialConnect: (registrationId: number) => `${registration(registrationId)}social-accounts/connect/`,
+  socialLink: (registrationId: number) => `${registration(registrationId)}social-accounts/link/`,
   socialAccount,
   refreshSocialAccount: (id: number) => `${socialAccount(id)}refresh/`,
   socialScreenshot: (id: number) => `${socialAccount(id)}screenshot/`,
