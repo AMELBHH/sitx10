@@ -870,6 +870,8 @@
   "callEnd": "End the call",
   "callMute": "Microphone",
   "callCamera": "Camera",
+  "callFlip": "Flip camera",
+  "callFlipFailed": "Could not switch the camera. Try again.",
   "callPermissionDenied": "Allow the camera and microphone to join the call.",
   "callFailed": "Could not connect to the call. Try again.",
   "callEnded": "The call has ended.",

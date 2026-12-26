@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { mdiCamera, mdiCameraOff, mdiMicrophone, mdiMicrophoneOff, mdiPhoneHangup } from '@mdi/js'
+import {
+  mdiCamera,
+  mdiCameraFlip,
+  mdiCameraOff,
+  mdiMicrophone,
+  mdiMicrophoneOff,
+  mdiPhoneHangup,
+} from '@mdi/js'
 import type {
   IAgoraRTCClient,
   IAgoraRTCRemoteUser,
@@ -11,6 +18,7 @@ import { AuthRoutes } from '~/features/auth/auth.routes'
 import { useVerificationStore } from '~/features/verification/stores/verification.store'
 
 type CallPhase = 'connecting' | 'waiting' | 'live'
+type CameraFacing = 'user' | 'environment'
 
 const { t } = useI18n()
 const snackbar = useSnackbar()
@@ -19,6 +27,9 @@ const verification = useVerificationStore()
 const phase = ref<CallPhase>('connecting')
 const micOn = ref(true)
 const cameraOn = ref(true)
+const facing = ref<CameraFacing>('user')
+const canFlip = ref(false)
+const flipping = ref(false)
 const remoteView = ref<HTMLElement | null>(null)
 const localView = ref<HTMLElement | null>(null)
 
@@ -29,6 +40,15 @@ let leaving = false
 
 const isPermissionError = (error: unknown) =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'PERMISSION_DENIED'
+
+const facingOf = (track: ICameraVideoTrack): CameraFacing =>
+  track.getMediaStreamTrack().getSettings().facingMode === 'environment' ? 'environment' : 'user'
+
+const playLocal = (track: ICameraVideoTrack) => {
+  if (localView.value) {
+    track.play(localView.value, { mirror: facing.value === 'user' })
+  }
+}
 
 const release = async () => {
   mic?.close()
@@ -84,14 +104,15 @@ const start = async () => {
     client.on('user-published', onPublished)
     client.on('user-left', () => finish(t('callEnded')))
     ;[mic, camera] = await AgoraRTC.createMicrophoneAndCameraTracks()
+    facing.value = facingOf(camera)
     await client.join(credentials.appId, credentials.channel, credentials.token, credentials.uid)
     await client.publish([mic, camera])
-    if (localView.value) {
-      camera.play(localView.value)
-    }
+    playLocal(camera)
     if (phase.value === 'connecting') {
       phase.value = 'waiting'
     }
+    const cameras = await AgoraRTC.getCameras().catch(() => [])
+    canFlip.value = cameras.length > 1
   } catch (error) {
     await finish(isPermissionError(error) ? t('callPermissionDenied') : t('callFailed'))
   }
@@ -111,6 +132,28 @@ const toggleCamera = async () => {
   }
   cameraOn.value = !cameraOn.value
   await camera.setEnabled(cameraOn.value)
+}
+
+const flipCamera = async () => {
+  const track = camera
+  if (track === null || !cameraOn.value || flipping.value) {
+    return
+  }
+  const next: CameraFacing = facing.value === 'user' ? 'environment' : 'user'
+  flipping.value = true
+  try {
+    await track.setDevice({ facingMode: next })
+    if (camera !== track) {
+      return
+    }
+    facing.value = next
+    track.stop()
+    playLocal(track)
+  } catch {
+    snackbar.showError(t('callFlipFailed'))
+  } finally {
+    flipping.value = false
+  }
 }
 
 onMounted(start)
@@ -147,6 +190,16 @@ onBeforeUnmount(() => {
         :variant="cameraOn ? 'tonal' : 'flat'"
         size="large"
         @click="toggleCamera"
+      />
+      <v-btn
+        v-if="canFlip"
+        :icon="mdiCameraFlip"
+        :aria-label="t('callFlip')"
+        :disabled="!cameraOn"
+        :loading="flipping"
+        variant="tonal"
+        size="large"
+        @click="flipCamera"
       />
       <v-btn
         :icon="mdiPhoneHangup"
