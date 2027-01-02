@@ -8,7 +8,6 @@ import { authResponseSchema, registerResponseSchema, userSchema } from '~/featur
 import type { AuthSession, User } from '~/features/auth/types/auth.types'
 
 export type RegisterInput = {
-  readonly fullName: string
   readonly email: string
   readonly phone: string
   readonly password: string

@@ -11,8 +11,9 @@ import { companyRoleKey } from '~/features/company/company.labels'
 import CompanyIdentityDocuments from '~/features/company/components/CompanyIdentityDocuments.vue'
 import { useCompanyStore } from '~/features/company/stores/company.store'
 import type { CompanyDocumentType } from '~/features/company/types/company.types'
+import { NATIONAL_ID_LENGTH } from '~/features/influencer-registration/registration.catalog'
 
-const FIELDS = ['firstName', 'lastName', 'idNumber', 'birthDate', 'role', 'roleOther'] as const
+const FIELDS = ['firstName', 'lastName', 'nationalId', 'birthDate', 'role', 'roleOther'] as const
 
 const company = useCompanyStore()
 const rules = useRules()
@@ -25,7 +26,7 @@ const personal = company.profile?.personal
 const form = useTemplateRef('form')
 const firstName = ref(personal?.firstName ?? '')
 const lastName = ref(personal?.lastName ?? '')
-const idNumber = ref(personal?.idNumber ?? '')
+const nationalId = ref(personal?.nationalId ?? '')
 const roleOther = ref(personal?.roleOther ?? '')
 const birthDate = ref<Date | null>(personal?.birthDate ?? null)
 const role = ref<string | null>(personal?.role || null)
@@ -39,9 +40,17 @@ const minBirth = new Date(now.getFullYear() - 90, 0, 1)
 const maxBirth = new Date(now.getFullYear() - 18, now.getMonth(), now.getDate())
 const fallbackBirth = new Date(now.getFullYear() - 30, 0, 1)
 
-const onIdNumber = (value: string) => {
-  idNumber.value = value.replace(/[^A-Za-z0-9 ]/g, '').slice(0, 30)
-  clearServerError('idNumber')
+const onNationalId = (value: string) => {
+  nationalId.value = value.replace(/\D/g, '').slice(0, NATIONAL_ID_LENGTH)
+  clearServerError('nationalId')
+}
+
+const nationalIdRule = (value: unknown) => {
+  const text = typeof value === 'string' ? value : ''
+  if (text === '') {
+    return t('fieldRequired')
+  }
+  return text.length === NATIONAL_ID_LENGTH || t('regNationalIdInvalid')
 }
 
 const fillFrom = (documentType: CompanyDocumentType) => {
@@ -55,8 +64,9 @@ const fillFrom = (documentType: CompanyDocumentType) => {
   if (scanned.lastName !== '') {
     lastName.value = scanned.lastName
   }
-  if (scanned.idNumber !== '') {
-    idNumber.value = scanned.idNumber
+  const digits = scanned.nationalId.replace(/\D/g, '')
+  if (digits.length === NATIONAL_ID_LENGTH) {
+    nationalId.value = digits
   }
   birthDate.value = scanned.birthDate ?? birthDate.value
   clearServerErrors()
@@ -96,7 +106,7 @@ const submit = async () => {
     kind: 'personal',
     firstName: firstName.value,
     lastName: lastName.value,
-    idNumber: idNumber.value,
+    nationalId: nationalId.value,
     birthDate: registered.value ? birthDate.value : null,
     role: role.value,
     roleOther: roleOther.value,
@@ -128,12 +138,13 @@ const submit = async () => {
       </div>
       <v-text-field
         class="mt-4 x10-ltr"
-        :model-value="idNumber"
-        :label="req($t('regIdNumber'))"
-        :rules="[rules.required]"
-        :error-messages="serverError('idNumber') ?? undefined"
-        autocapitalize="characters"
-        @update:model-value="onIdNumber"
+        :model-value="nationalId"
+        :label="req($t('regNationalId'))"
+        :placeholder="$t('regNationalIdHint')"
+        inputmode="numeric"
+        :rules="[nationalIdRule]"
+        :error-messages="serverError('nationalId') ?? undefined"
+        @update:model-value="onNationalId"
       />
       <AppDateField
         v-if="registered"

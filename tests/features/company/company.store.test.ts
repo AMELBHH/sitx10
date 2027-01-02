@@ -53,6 +53,40 @@ describe('company store', () => {
     expect(store.step).toBe('presence')
   })
 
+  it('resumes on the personal step when only the old card number is saved', async () => {
+    const { store } = prepare((call) => {
+      if (call.path === ApiEndpoints.companyDocuments) {
+        return [{ id: 1, type: 'identityFront' }]
+      }
+      if (call.path === ApiEndpoints.companyFinancialAccounts) {
+        return { results: [] }
+      }
+      return companyProfileJson({ idNumber: '123456789', nationalId: '' })
+    })
+    await store.load()
+
+    expect(store.step).toBe('personal')
+  })
+
+  it('resumes on the contact step until both WhatsApp answers are given', async () => {
+    const resume = async (extra: Record<string, unknown>) => {
+      const { store } = prepare((call) => {
+        if (call.path === ApiEndpoints.companyDocuments) {
+          return [{ id: 1, type: 'identityFront' }]
+        }
+        if (call.path === ApiEndpoints.companyFinancialAccounts) {
+          return { results: [] }
+        }
+        return companyProfileJson({ profileImageUrl: 'https://cdn.x10.dz/p.png', officialEmail: 'c@x10.dz', ...extra })
+      })
+      await store.load()
+      return store.step
+    }
+
+    expect(await resume({ accountPhoneWhatsapp: true })).toBe('contact')
+    expect(await resume({ accountPhoneWhatsapp: true, phoneWhatsapp: false })).toBe('finish')
+  })
+
   it('creates the profile when the type is chosen', async () => {
     const { store, calls } = prepare(() => companyProfileJson({ businessType: 'individualActivity' }))
     await store.saveType('individualActivity')

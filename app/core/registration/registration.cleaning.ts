@@ -16,4 +16,13 @@ export const oneLine = (value: string) => value.trim().replace(/\s+/g, ' ')
 
 export const cleanIdentifier = (value: string) => value.replace(/[\s\-.]/g, '').toUpperCase()
 
-export const cleanAccountNumber = (value: string) => value.replace(/[\s\-.]/g, '').toUpperCase()
+const EASTERN_DIGITS = '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'
+
+const latinDigit = (char: string) => {
+  const index = EASTERN_DIGITS.indexOf(char)
+  return index === -1 ? char : String(index % 10)
+}
+
+const latinDigits = (value: string) => [...value].map(latinDigit).join('')
+
+export const cleanAccountNumber = (value: string) => latinDigits(value).toUpperCase().replace(/[^A-Z0-9]/g, '')

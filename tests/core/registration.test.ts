@@ -17,6 +17,8 @@ describe('shared registration data', () => {
 
   it('cleans account numbers and checks uploads', () => {
     expect(cleanAccountNumber('0012 3456-7.89ab')).toBe('00123456789AB')
+    expect(cleanAccountNumber('007 99999/0012345678-12*')).toBe('00799999001234567812')
+    expect(cleanAccountNumber('٠٠٧ ٩٩٩٩٩')).toBe('00799999')
     expect(checkUpload({ name: 'a.exe', size: 1 }, FILE_RULES.documents)).toMatchObject({ details: { file: 'badExtension' } })
     expect(checkUpload({ name: 'a.pdf', size: 1 }, FILE_RULES.documents)).toBeNull()
   })

@@ -38,6 +38,8 @@ const allAccepted = computed(() => acceptedPrivacy.value && acceptedTerms.value)
 const separator = computed(() => t('listSeparator'))
 
 const join = (items: readonly string[]) => items.join(separator.value)
+const answer = (value: boolean | null) => (value === null ? '' : t(value ? 'yes' : 'no'))
+const code = (value: string) => (value === '' ? '' : ltr(value))
 const formatDate = (date: Date) => new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'short', day: 'numeric' }).format(date)
 
 const buildSections = (current: Registration): Section[] => {
@@ -80,9 +82,12 @@ const buildSections = (current: Registration): Section[] => {
       title: t('regStepContact'),
       rows: [
         [t('phone'), ltr(contact.phone)],
-        [t('whatsapp'), ltr(contact.whatsapp)],
+        [t('regPhoneWhatsapp'), answer(contact.phoneWhatsapp)],
         [t('email'), ltr(contact.email)],
-        [t('regBackupPhone'), contact.backupPhone === '' ? '' : ltr(contact.backupPhone)],
+        [t('regManagerPhone'), code(contact.managerPhone)],
+        [t('regManagerPhoneWhatsapp'), answer(contact.managerPhoneWhatsapp)],
+        [t('regManagerEmail'), code(contact.managerEmail)],
+        [t('regBackupPhone'), code(contact.backupPhone)],
         [t('regDeliveryAddress'), contact.deliveryAddress],
       ],
     },

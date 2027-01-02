@@ -84,8 +84,12 @@ export type ProfileInfo = {
 export type ContactInfo = {
   readonly kind: 'contact'
   readonly phone: string
+  readonly phoneWhatsapp: boolean | null
   readonly whatsapp: string
   readonly email: string
+  readonly managerPhone: string
+  readonly managerPhoneWhatsapp: boolean | null
+  readonly managerEmail: string
   readonly backupPhone: string
   readonly deliveryAddress: string
 }

@@ -24,7 +24,13 @@ export const isProfileComplete = (profile: ProfileInfo) =>
   && profile.contentLanguages.length > 0
   && profile.addressLanguages.length > 0
 
-export const isContactComplete = (contact: ContactInfo) => contact.phone !== '' && contact.whatsapp !== '' && contact.email !== ''
+export const isContactComplete = (contact: ContactInfo) =>
+  contact.phone !== ''
+  && contact.email !== ''
+  && contact.phoneWhatsapp !== null
+  && contact.managerPhone !== ''
+  && contact.managerPhoneWhatsapp !== null
+  && contact.managerEmail !== ''
 
 export const isRegistrationEditable = (registration: Registration) =>
   registration.status === 'draft' || registration.status === 'needsChanges'

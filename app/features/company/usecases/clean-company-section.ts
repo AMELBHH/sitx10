@@ -2,6 +2,7 @@ import { cleanIdentifier, cleanPhone, invalid, oneLine } from '~/core/registrati
 import { err, ok } from '~/core/utils/result'
 import type { Result } from '~/core/utils/result'
 import { maxActivities, OTHER_ACTIVITY, OTHER_ROLE, rolesFor } from '~/features/company/company.catalog'
+import { NATIONAL_ID_LENGTH } from '~/features/influencer-registration/registration.catalog'
 import type {
   BusinessType,
   CompanyBusiness,
@@ -19,11 +20,15 @@ const cleanPersonal = (type: BusinessType, personal: CompanyPersonal, registered
   if (personal.role === OTHER_ROLE && other === '') {
     return err(invalid('roleOther', 'required'))
   }
+  const nationalId = personal.nationalId.replace(/\D/g, '')
+  if (nationalId.length !== NATIONAL_ID_LENGTH) {
+    return err(invalid('nationalId', 'invalid'))
+  }
   return ok({
     kind: 'personal',
     firstName: oneLine(personal.firstName),
     lastName: oneLine(personal.lastName),
-    idNumber: personal.idNumber.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
+    nationalId,
     birthDate: registered ? personal.birthDate : null,
     role: personal.role,
     roleOther: other,
@@ -89,7 +94,9 @@ export const cleanCompanySection = (type: BusinessType, section: CompanySection)
     case 'contact':
       return ok({
         kind: 'contact',
+        accountPhoneWhatsapp: section.accountPhoneWhatsapp,
         phone: cleanPhone(section.phone),
+        phoneWhatsapp: section.phoneWhatsapp,
         whatsapp: cleanPhone(section.whatsapp),
         phone2: registered ? cleanPhone(section.phone2) : '',
         email: section.email.trim().toLowerCase(),

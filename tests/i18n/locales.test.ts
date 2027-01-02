@@ -25,6 +25,12 @@ describe('locales', () => {
     }
   })
 
+  it('title the personal step of every role for the account registrant', () => {
+    for (const key of ['regStepPersonal', 'companyStepPersonal', 'flStepPersonal']) {
+      expect(ar[key], key).toBe('المعلومات الشخصية لمسجل الحساب')
+    }
+  })
+
   it('use the same placeholders as the Arabic template', () => {
     for (const messages of Object.values(others)) {
       for (const [key, value] of Object.entries(ar)) {

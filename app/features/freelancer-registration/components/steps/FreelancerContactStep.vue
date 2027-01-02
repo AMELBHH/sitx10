@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { useServerFieldErrors } from '~/core/feedback/use-server-field-errors'
-import { req } from '~/core/utils/text'
-import { isAlgerianMobile, isEmail } from '~/core/utils/validators'
+import { isAlgerianMobile } from '~/core/utils/validators'
 import { SOCIAL_LINK_LABELS } from '~/features/freelancer-registration/freelancer.labels'
 import { useFreelancerStore } from '~/features/freelancer-registration/stores/freelancer.store'
 import { SOCIAL_LINK_PLATFORMS } from '~/features/freelancer-registration/types/freelancer.types'
 import type { SocialLinkPlatform } from '~/features/freelancer-registration/types/freelancer.types'
 
-const FIELDS = ['phone', 'backupPhone', 'email', 'socialLinks'] as const
+const FIELDS = ['phone', 'phoneWhatsapp', 'backupPhone', 'email', 'socialLinks'] as const
 const URL_PATTERN = /^https?:\/\/\S+\.\S+/i
 const URL_HINT = 'https://'
 
@@ -17,12 +16,14 @@ const { serverError, clearServerError, handleFailure } = useServerFieldErrors()
 
 const contact = freelancer.registration?.contact
 const account = freelancer.account
-const pick = (saved: string | undefined, fallback: string | undefined) => (saved ? saved : (fallback ?? ''))
+const pick = (preferred: string | undefined, fallback: string | undefined) => (preferred ? preferred : (fallback ?? ''))
 
 const form = useTemplateRef('form')
-const phone = ref(pick(contact?.phone, account?.phone))
+const phone = pick(account?.phone, contact?.phone)
+const email = pick(account?.email, contact?.email)
+const phoneWhatsapp = ref<boolean | null>(contact?.phoneWhatsapp ?? null)
 const backupPhone = ref(contact?.backupPhone ?? '')
-const email = ref(pick(contact?.email, account?.email))
+const showErrors = ref(false)
 const links = ref<Record<SocialLinkPlatform, string>>(
   Object.fromEntries(SOCIAL_LINK_PLATFORMS.map((platform) => [platform, contact?.socialLinks[platform] ?? ''])) as Record<
     SocialLinkPlatform,
@@ -30,17 +31,10 @@ const links = ref<Record<SocialLinkPlatform, string>>(
   >,
 )
 
-const phoneRule = (value: unknown) => {
+const optionalPhoneRule = (value: unknown) => {
   const text = typeof value === 'string' ? value.trim() : ''
-  if (text === '') {
-    return t('fieldRequired')
-  }
-  return isAlgerianMobile(text) || text.startsWith('+') || t('phoneInvalid')
+  return text === '' || isAlgerianMobile(text) || text.startsWith('+') || t('phoneInvalid')
 }
-
-const optionalPhoneRule = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? phoneRule(value) : true)
-
-const emailRule = (value: unknown) => isEmail(typeof value === 'string' ? value : '') || t('emailInvalid')
 
 const linkRule = (value: unknown) => {
   const text = typeof value === 'string' ? value.trim() : ''
@@ -58,14 +52,16 @@ watch(
 
 const submit = async () => {
   const result = await form.value?.validate()
-  if (!result?.valid) {
+  if (!result?.valid || phoneWhatsapp.value === null) {
+    showErrors.value = true
     return
   }
   freelancer.saveSection({
     kind: 'contact',
-    phone: phone.value,
+    phone,
+    phoneWhatsapp: phoneWhatsapp.value,
     backupPhone: backupPhone.value,
-    email: email.value,
+    email,
     socialLinks: { ...links.value },
   })
 }
@@ -74,33 +70,37 @@ const submit = async () => {
 <template>
   <v-form ref="form" validate-on="submit" class="fill-height" @submit.prevent="submit">
     <AppStepBody required-note>
-      <AppSectionTitle :title="$t('regContactTitle')" />
+      <AppSectionTitle :title="$t('regRegistrantContactTitle')" />
+      <div class="d-flex align-start ga-3">
+        <v-text-field
+          class="flex-grow-1 x10-ltr"
+          type="tel"
+          :model-value="phone"
+          :label="$t('flPhone')"
+          readonly
+          disabled
+          :error-messages="serverError('phone') ?? undefined"
+        />
+        <AppWhatsappChoice v-model="phoneWhatsapp" :show-error="showErrors" />
+      </div>
       <v-text-field
-        v-model="phone"
-        class="x10-ltr"
-        type="tel"
-        :label="req($t('flPhone'))"
-        :rules="[phoneRule]"
-        :error-messages="serverError('phone') ?? undefined"
-        @update:model-value="clearServerError('phone')"
+        class="mt-4 x10-ltr"
+        type="email"
+        :model-value="email"
+        :label="$t('email')"
+        readonly
+        disabled
+        :error-messages="serverError('email') ?? undefined"
       />
+      <AppSectionTitle :title="$t('regOptionalContactTitle')" />
       <v-text-field
         v-model="backupPhone"
-        class="mt-4 x10-ltr"
+        class="x10-ltr"
         type="tel"
         :label="$t('flBackupPhone')"
         :rules="[optionalPhoneRule]"
         :error-messages="serverError('backupPhone') ?? undefined"
         @update:model-value="clearServerError('backupPhone')"
-      />
-      <v-text-field
-        v-model="email"
-        class="mt-4 x10-ltr"
-        type="email"
-        :label="req($t('email'))"
-        :rules="[emailRule]"
-        :error-messages="serverError('email') ?? undefined"
-        @update:model-value="clearServerError('email')"
       />
       <AppSectionTitle :title="$t('flSocialTitle')" :subtitle="$t('flSocialHint')" />
       <v-text-field

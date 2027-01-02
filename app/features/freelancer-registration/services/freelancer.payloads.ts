@@ -39,6 +39,7 @@ export const sectionPayload = (section: FreelancerSection): Record<string, unkno
     case 'contact':
       return {
         phone: section.phone,
+        phoneWhatsapp: section.phoneWhatsapp,
         backupPhone: section.backupPhone,
         email: section.email,
         socialLinks: section.socialLinks,

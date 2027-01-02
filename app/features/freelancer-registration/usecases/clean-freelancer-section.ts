@@ -55,6 +55,7 @@ export const cleanFreelancerSection = (section: FreelancerSection): Result<Freel
       return ok({
         ...section,
         phone: cleanPhone(section.phone),
+        phoneWhatsapp: section.phoneWhatsapp,
         backupPhone: cleanPhone(section.backupPhone),
         email: section.email.trim(),
         socialLinks: cleanLinks(section.socialLinks),

@@ -36,7 +36,7 @@ const REQUIRED: ReadonlyArray<readonly [string, number]> = [
 type Handler = (...args: string[]) => void
 
 const installFakeSdk = (script: (handlers: Record<string, Handler>) => void) => {
-  const seen: { config: Record<string, unknown> | null } = { config: null }
+  const seen: { config: Record<string, unknown> | null; exits: number } = { config: null, exits: 0 }
   window.PhylloConnect = {
     initialize: (config) => {
       seen.config = config as Record<string, unknown>
@@ -44,6 +44,9 @@ const installFakeSdk = (script: (handlers: Record<string, Handler>) => void) => 
       return {
         on: (name: string, handler: Handler) => {
           handlers[name] = handler
+        },
+        exit: () => {
+          seen.exits += 1
         },
         open: () => {
           for (const [name, size] of REQUIRED) {
@@ -126,6 +129,38 @@ describe('Phyllo Connect window', () => {
 
     await expect(openPhylloConnect(session, 'fr')).resolves.toBe('acc-9')
     expect(seen.config).toMatchObject({ workPlatformId: 'wp-ig', singleAccount: true, environment: 'staging', language: 'fr' })
+  })
+
+  it('shows X10 as the name of the app asking for access', async () => {
+    const seen = installFakeSdk((handlers) => {
+      handlers.exit!('BACK_PRESSED', 'user-1')
+    })
+
+    await openPhylloConnect(session, 'ar')
+    expect(seen.config).toMatchObject({ clientDisplayName: 'X10' })
+  })
+
+  it('closes the window on the back button and stays on the page', async () => {
+    const seen = installFakeSdk((handlers) => {
+      handlers.accountConnected!('acc-5', 'wp-ig', 'user-1')
+    })
+    const path = window.location.pathname
+    const opened = openPhylloConnect(session, 'ar')
+    await Promise.resolve()
+    window.history.back()
+
+    await expect(opened).resolves.toBe('acc-5')
+    expect(seen.exits).toBe(1)
+    expect(window.location.pathname).toBe(path)
+  })
+
+  it('leaves no extra history entry once the window is done', async () => {
+    installFakeSdk((handlers) => {
+      handlers.exit!('DONE_CLICKED', 'user-1')
+    })
+
+    await openPhylloConnect(session, 'ar')
+    expect(window.history.state?.x10Connect).toBeUndefined()
   })
 
   it('returns nothing when the user leaves without linking', async () => {

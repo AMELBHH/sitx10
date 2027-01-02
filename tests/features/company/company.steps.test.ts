@@ -3,7 +3,12 @@ import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '~/core/api/api-client'
 import { ApiEndpoints } from '~/core/api/endpoints'
+import { useSnackbar } from '~/core/feedback/use-snackbar'
+import { useDocumentPicker } from '~/core/files/use-document-picker'
+import AppItemCard from '~/components/form/AppItemCard.vue'
 import CompanyFinishStep from '~/features/company/components/steps/CompanyFinishStep.vue'
+import CompanyContactStep from '~/features/company/components/steps/CompanyContactStep.vue'
+import CompanyPersonalStep from '~/features/company/components/steps/CompanyPersonalStep.vue'
 import CompanyPresenceStep from '~/features/company/components/steps/CompanyPresenceStep.vue'
 import CompanyReviewStep from '~/features/company/components/steps/CompanyReviewStep.vue'
 import { useCompanyStore } from '~/features/company/stores/company.store'
@@ -48,6 +53,128 @@ const load = async (respond: (call: Call) => unknown = () => undefined) => {
   await store.load()
   return { store, calls: setup.calls }
 }
+
+const button = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, label: string) =>
+  wrapper.findAll('button').find((item) => item.text() === label)!
+
+describe('company personal step', () => {
+  it('fills the national ID from the card, not the card number', async () => {
+    const { store } = await load((call) =>
+      call.method === 'POST' && call.path === ApiEndpoints.companyDocuments
+        ? {
+            id: 3,
+            type: 'identityFront',
+            extracted: { firstName: 'أمال', lastName: 'بن علي', idNumber: '123456789', nationalId: '1000 2000 3000 4000 50' },
+          }
+        : undefined,
+    )
+    store.goTo('personal')
+    const wrapper = await mountSuspended(CompanyPersonalStep)
+    await store.uploadDocument('identityFront', new File([new Uint8Array(4)], 'id.jpg'))
+    await flushPromises()
+    const values = wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value)
+
+    expect(values).toContain('100020003000400050')
+    expect(values).not.toContain('123456789')
+    expect(wrapper.text()).toContain(wrapper.vm.$t('regNationalId'))
+  })
+})
+
+const inputs = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, readOnly: boolean) =>
+  wrapper.findAll('input').filter((input) => (input.element as HTMLInputElement).readOnly === readOnly)
+
+const choices = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, label: string) =>
+  wrapper.findAll('button').filter((item) => item.text() === label)
+
+describe('company identity document tries', () => {
+  it('keeps the last document after three unreadable tries without asking', async () => {
+    const sent: FormData[] = []
+    const { store } = await load((call) => {
+      if (call.path === ApiEndpoints.companyDocuments && call.method === 'GET') {
+        return []
+      }
+      if (call.path === ApiEndpoints.companyDocuments && call.method === 'POST') {
+        const body = call.body as FormData
+        sent.push(body)
+        if (body.get('acceptUnreadable') !== 'true') {
+          throw fetchError(400, apiErrorBody('document_unrecognized', 'unreadable'))
+        }
+        return { id: 9, type: 'identityFront', checkStatus: 'needsManualReview' }
+      }
+      return undefined
+    })
+    store.goTo('personal')
+    const wrapper = await mountSuspended(CompanyPersonalStep)
+    const picker = useDocumentPicker()
+    const uploaded = (count: number) =>
+      vi.waitFor(
+        () => {
+          if (sent.length < count || store.isLoading) {
+            throw new Error('still uploading')
+          }
+        },
+        { timeout: 20_000 },
+      )
+    for (const [index, name] of ['one.jpg', 'two.jpg', 'three.jpg'].entries()) {
+      await wrapper.findComponent(AppItemCard).trigger('click')
+      picker.finish(new File([new Uint8Array(4)], name))
+      await uploaded(index + 1)
+      await flushPromises()
+    }
+    await uploaded(4)
+
+    expect(sent.map((body) => body.get('acceptUnreadable'))).toEqual([null, null, null, 'true'])
+    expect(store.documentOf('identityFront')).not.toBeNull()
+    expect(useSnackbar().current.value?.text).toBe(wrapper.vm.$t('docAcceptedAfterTries'))
+  })
+})
+
+describe('company contact step', () => {
+  const account = (call: Call) =>
+    call.method === 'GET' && call.path === ApiEndpoints.me ? { id: 4, email: 'owner@x10.dz', phone: '0661234567' } : undefined
+
+  it('shows the account phone and email and asks for the company contact', async () => {
+    const { store } = await load(account)
+    store.goTo('contact')
+    const wrapper = await mountSuspended(CompanyContactStep)
+    const t = wrapper.vm.$t
+
+    expect(inputs(wrapper, true).map((input) => (input.element as HTMLInputElement).value)).toEqual(['0661234567', 'owner@x10.dz'])
+    expect(wrapper.text()).toContain(t('regRegistrantContactTitle'))
+    expect(wrapper.text()).toContain(t('companyContactInfoTitle'))
+    expect(wrapper.text()).toContain(t('regOptionalContactTitle'))
+  })
+
+  it('saves both WhatsApp answers and the company email', async () => {
+    const { store, calls } = await load((call) => account(call) ?? (call.method === 'PATCH' ? companyProfileJson() : undefined))
+    store.goTo('contact')
+    const wrapper = await mountSuspended(CompanyContactStep)
+    const t = wrapper.vm.$t
+    await button(wrapper, t('saveAndContinue')).trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain(t('whatsappChoiceRequired'))
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
+
+    await choices(wrapper, t('no'))[0]!.trigger('click')
+    await choices(wrapper, t('yes'))[1]!.trigger('click')
+    const [phone, email] = inputs(wrapper, false)
+    await phone!.setValue('0550 11 22 33')
+    await email!.setValue(' Contact@X10.DZ ')
+    await button(wrapper, t('saveAndContinue')).trigger('click')
+    await flushPromises()
+
+    expect(calls.at(-1)).toMatchObject({
+      method: 'PATCH',
+      body: {
+        accountPhoneWhatsapp: false,
+        phone: '0550112233',
+        phoneWhatsapp: true,
+        whatsapp: '0550112233',
+        officialEmail: 'contact@x10.dz',
+      },
+    })
+  })
+})
 
 describe('company presence step', () => {
   it('adds a page from a link and rejects duplicates', async () => {

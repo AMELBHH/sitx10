@@ -84,6 +84,7 @@ export type ScopeInfo = {
 export type ContactInfo = {
   readonly kind: 'contact'
   readonly phone: string
+  readonly phoneWhatsapp: boolean | null
   readonly backupPhone: string
   readonly email: string
   readonly socialLinks: SocialLinks

@@ -64,11 +64,20 @@ describe('cleanCompanySection', () => {
   })
 
   it('requires a role from the business type and its other text', () => {
-    const personal = { kind: 'personal', firstName: 'a', lastName: 'b', idNumber: 'x', birthDate: null, role: 'owner', roleOther: '' } as const
+    const personal = { kind: 'personal', firstName: 'a', lastName: 'b', nationalId: '100020003000400050', birthDate: null, role: 'owner', roleOther: '' } as const
 
     expect(cleanCompanySection('registeredBusiness', personal).ok).toBe(false)
     expect(cleanCompanySection('individualActivity', { ...personal, role: 'other' }).ok).toBe(false)
     expect(cleanCompanySection('individualActivity', personal).ok).toBe(true)
+  })
+
+  it('keeps the 18 digits of the national ID and refuses other lengths', () => {
+    const personal = { kind: 'personal', firstName: 'a', lastName: 'b', nationalId: '1000 2000 3000 4000 50', birthDate: null, role: 'owner', roleOther: '' } as const
+    const result = cleanCompanySection('individualActivity', personal)
+
+    expect(result.ok && result.value.kind === 'personal' && result.value.nationalId).toBe('100020003000400050')
+    expect(cleanCompanySection('individualActivity', { ...personal, nationalId: '123456789' }).ok).toBe(false)
+    expect(sectionPayload({ ...personal, nationalId: '100020003000400050' })).toMatchObject({ nationalId: '100020003000400050' })
   })
 
   it('limits activities and removes duplicate pages', () => {
@@ -89,7 +98,7 @@ describe('cleanCompanySection', () => {
   })
 
   it('sends dates as days and skips empty page details', () => {
-    expect(sectionPayload({ kind: 'personal', firstName: 'a', lastName: 'b', idNumber: 'c', birthDate: new Date(1990, 4, 1), role: 'owner', roleOther: '' }).birthDate).toBe('1990-05-01')
+    expect(sectionPayload({ kind: 'personal', firstName: 'a', lastName: 'b', nationalId: '100020003000400050', birthDate: new Date(1990, 4, 1), role: 'owner', roleOther: '' }).birthDate).toBe('1990-05-01')
     expect(
       sectionPayload({
         kind: 'presence',

@@ -37,7 +37,7 @@ export const missingFrom = (t: Translate, failure: Failure): MissingItem[] => {
   }))
   return [
     ...(has(['businessType']) ? [{ label: t('companyStepType'), step: 'type' as const }] : []),
-    ...(has(['firstName', 'lastName', 'idNumber', 'birthDate', 'role', 'roleOther'])
+    ...(has(['firstName', 'lastName', 'nationalId', 'birthDate', 'role', 'roleOther'])
       ? [{ label: t('companyStepPersonal'), step: 'personal' as const }]
       : []),
     ...documents.map((type) => ({

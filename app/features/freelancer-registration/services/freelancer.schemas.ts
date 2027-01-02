@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { VERIFICATION_STATUSES } from '~/core/enums/verification-status'
 import { scannedFieldsSchema } from '~/core/registration/registration.schemas'
 import { DOCUMENT_CHECKS } from '~/core/registration/registration.types'
-import { jsonBool, jsonDate, jsonEnum, jsonOptionalInt, jsonString } from '~/core/utils/schema'
+import { jsonBool, jsonDate, jsonEnum, jsonMaybeBool, jsonOptionalInt, jsonString } from '~/core/utils/schema'
 import {
   EXPERIENCE_YEARS,
   FREELANCER_DOCUMENT_TYPES,
@@ -90,6 +90,7 @@ export const freelancerSchema = z
     serviceArea: z.unknown().optional().transform(areaFrom),
     bio: jsonString,
     phone: jsonString,
+    phoneWhatsapp: jsonMaybeBool,
     backupPhone: jsonString,
     email: jsonString,
     socialLinks: z.unknown().optional().transform(linksFrom),
@@ -121,6 +122,7 @@ export const freelancerSchema = z
       contact: {
         kind: 'contact',
         phone: json.phone,
+        phoneWhatsapp: json.phoneWhatsapp,
         backupPhone: json.backupPhone,
         email: json.email,
         socialLinks: json.socialLinks,

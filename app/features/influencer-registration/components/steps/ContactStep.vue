@@ -4,7 +4,16 @@ import { req } from '~/core/utils/text'
 import { isAlgerianMobile, isEmail } from '~/core/utils/validators'
 import { useRegistrationStore } from '~/features/influencer-registration/stores/registration.store'
 
-const FIELDS = ['phone', 'whatsapp', 'email', 'backupPhone', 'deliveryAddress'] as const
+const FIELDS = [
+  'phone',
+  'phoneWhatsapp',
+  'email',
+  'managerPhone',
+  'managerPhoneWhatsapp',
+  'managerEmail',
+  'backupPhone',
+  'deliveryAddress',
+] as const
 
 const registration = useRegistrationStore()
 const { t } = useI18n()
@@ -12,14 +21,18 @@ const { serverError, clearServerError, handleFailure } = useServerFieldErrors()
 
 const contact = registration.registration?.contact
 const account = registration.account
-const pick = (saved: string | undefined, fallback: string | undefined) => (saved ? saved : (fallback ?? ''))
+const pick = (preferred: string | undefined, fallback: string | undefined) => (preferred ? preferred : (fallback ?? ''))
 
 const form = useTemplateRef('form')
-const phone = ref(pick(contact?.phone, account?.phone))
-const whatsapp = ref(pick(contact?.whatsapp, account?.phone))
-const email = ref(pick(contact?.email, account?.email))
+const phone = pick(account?.phone, contact?.phone)
+const email = pick(account?.email, contact?.email)
+const phoneWhatsapp = ref<boolean | null>(contact?.phoneWhatsapp ?? null)
+const managerPhone = ref(contact?.managerPhone ?? '')
+const managerPhoneWhatsapp = ref<boolean | null>(contact?.managerPhoneWhatsapp ?? null)
+const managerEmail = ref(contact?.managerEmail ?? '')
 const backupPhone = ref(contact?.backupPhone ?? '')
 const deliveryAddress = ref(contact?.deliveryAddress ?? '')
+const showErrors = ref(false)
 
 const phoneRule = (value: unknown) => {
   const text = typeof value === 'string' ? value.trim() : ''
@@ -44,14 +57,19 @@ watch(
 
 const submit = async () => {
   const result = await form.value?.validate()
-  if (!result?.valid) {
+  if (!result?.valid || phoneWhatsapp.value === null || managerPhoneWhatsapp.value === null) {
+    showErrors.value = true
     return
   }
   registration.saveSection({
     kind: 'contact',
-    phone: phone.value,
-    whatsapp: whatsapp.value,
-    email: email.value,
+    phone,
+    phoneWhatsapp: phoneWhatsapp.value,
+    whatsapp: '',
+    email,
+    managerPhone: managerPhone.value,
+    managerPhoneWhatsapp: managerPhoneWhatsapp.value,
+    managerEmail: managerEmail.value,
     backupPhone: backupPhone.value,
     deliveryAddress: deliveryAddress.value,
   })
@@ -61,33 +79,49 @@ const submit = async () => {
 <template>
   <v-form ref="form" validate-on="submit" class="fill-height" @submit.prevent="submit">
     <AppStepBody required-note>
-      <AppSectionTitle :title="$t('regContactTitle')" />
+      <AppSectionTitle :title="$t('regRegistrantContactTitle')" />
+      <div class="d-flex align-start ga-3">
+        <v-text-field
+          class="flex-grow-1 x10-ltr"
+          type="tel"
+          :model-value="phone"
+          :label="$t('phone')"
+          readonly
+          disabled
+          :error-messages="serverError('phone') ?? undefined"
+        />
+        <AppWhatsappChoice v-model="phoneWhatsapp" :show-error="showErrors" />
+      </div>
       <v-text-field
-        v-model="phone"
-        class="x10-ltr"
-        type="tel"
-        :label="req($t('phone'))"
-        :rules="[phoneRule]"
-        :error-messages="serverError('phone') ?? undefined"
-        @update:model-value="clearServerError('phone')"
-      />
-      <v-text-field
-        v-model="whatsapp"
         class="mt-4 x10-ltr"
-        type="tel"
-        :label="req($t('whatsapp'))"
-        :rules="[phoneRule]"
-        :error-messages="serverError('whatsapp') ?? undefined"
-        @update:model-value="clearServerError('whatsapp')"
+        type="email"
+        :model-value="email"
+        :label="$t('email')"
+        readonly
+        disabled
+        :error-messages="serverError('email') ?? undefined"
       />
+      <AppSectionTitle :title="$t('regManagerContactTitle')" />
+      <div class="d-flex align-start ga-3">
+        <v-text-field
+          v-model="managerPhone"
+          class="flex-grow-1 x10-ltr"
+          type="tel"
+          :label="req($t('phone'))"
+          :rules="[phoneRule]"
+          :error-messages="serverError('managerPhone') ?? undefined"
+          @update:model-value="clearServerError('managerPhone')"
+        />
+        <AppWhatsappChoice v-model="managerPhoneWhatsapp" :show-error="showErrors" />
+      </div>
       <v-text-field
-        v-model="email"
+        v-model="managerEmail"
         class="mt-4 x10-ltr"
         type="email"
         :label="req($t('email'))"
         :rules="[emailRule]"
-        :error-messages="serverError('email') ?? undefined"
-        @update:model-value="clearServerError('email')"
+        :error-messages="serverError('managerEmail') ?? undefined"
+        @update:model-value="clearServerError('managerEmail')"
       />
       <AppSectionTitle :title="$t('regOptionalContactTitle')" />
       <v-text-field

@@ -4,7 +4,6 @@ import { useSnackbar } from '~/core/feedback/use-snackbar'
 import { useDocumentPicker } from '~/core/files/use-document-picker'
 import { MAX_SCAN_ATTEMPTS } from '~/core/registration/registration.catalog'
 import { isUnrecognized } from '~/core/registration/scan-errors'
-import { useManualReview } from '~/core/registration/use-manual-review'
 import { req } from '~/core/utils/text'
 import { freelancerDocumentLabel } from '~/features/freelancer-registration/freelancer.labels'
 import { useFreelancerStore } from '~/features/freelancer-registration/stores/freelancer.store'
@@ -19,7 +18,6 @@ const freelancer = useFreelancerStore()
 const { t } = useI18n()
 const snackbar = useSnackbar()
 const { pick } = useDocumentPicker()
-const confirmManualReview = useManualReview()
 
 let attempts = 0
 let lastFile: File | null = null
@@ -65,7 +63,7 @@ const remove = (current: FreelancerDocument) => freelancer.deleteDocument(curren
 
 watch(
   () => freelancer.status,
-  async (current, previous) => {
+  (current, previous) => {
     if (
       freelancer.action !== 'uploadDocument'
       || freelancer.target !== props.type
@@ -87,8 +85,9 @@ watch(
       snackbar.showError(t('docUnrecognizedRetry', { attempt: attempts, max: MAX_SCAN_ATTEMPTS }))
       return
     }
-    if (lastFile && (await confirmManualReview())) {
-      attempts = 0
+    attempts = 0
+    if (lastFile) {
+      snackbar.showInfo(t('docAcceptedAfterTries'))
       send(lastFile, true)
     }
   },

@@ -10,7 +10,7 @@ export const sectionPayload = (section: CompanySection): Record<string, unknown>
       return {
         firstName: section.firstName,
         lastName: section.lastName,
-        idNumber: section.idNumber,
+        nationalId: section.nationalId,
         birthDate: formatDay(section.birthDate),
         role: section.role,
         roleOther: section.roleOther,
@@ -41,7 +41,9 @@ export const sectionPayload = (section: CompanySection): Record<string, unknown>
       }
     case 'contact':
       return {
+        accountPhoneWhatsapp: section.accountPhoneWhatsapp,
         phone: section.phone,
+        phoneWhatsapp: section.phoneWhatsapp,
         whatsapp: section.whatsapp,
         phone2: section.phone2,
         email: section.email,

@@ -10,6 +10,7 @@ import {
   OTHER_LANGUAGE,
 } from '~/features/influencer-registration/registration.catalog'
 import type {
+  ContactInfo,
   OptionalInfo,
   ProfileInfo,
   RegistrationSection,
@@ -74,6 +75,23 @@ const cleanOptional = (info: OptionalInfo): Result<RegistrationSection> => {
   })
 }
 
+const cleanContact = (section: ContactInfo): ContactInfo => {
+  const phone = cleanPhone(section.phone)
+  const managerPhone = cleanPhone(section.managerPhone)
+  return {
+    kind: 'contact',
+    phone,
+    phoneWhatsapp: section.phoneWhatsapp,
+    whatsapp: section.phoneWhatsapp ? phone : section.managerPhoneWhatsapp ? managerPhone : '',
+    email: section.email.trim().toLowerCase(),
+    managerPhone,
+    managerPhoneWhatsapp: section.managerPhoneWhatsapp,
+    managerEmail: section.managerEmail.trim().toLowerCase(),
+    backupPhone: cleanPhone(section.backupPhone),
+    deliveryAddress: oneLine(section.deliveryAddress),
+  }
+}
+
 export const cleanRegistrationSection = (section: RegistrationSection): Result<RegistrationSection> => {
   switch (section.kind) {
     case 'personal':
@@ -89,14 +107,7 @@ export const cleanRegistrationSection = (section: RegistrationSection): Result<R
     case 'profile':
       return cleanProfile(section)
     case 'contact':
-      return ok({
-        kind: 'contact',
-        phone: cleanPhone(section.phone),
-        whatsapp: cleanPhone(section.whatsapp),
-        email: section.email.trim().toLowerCase(),
-        backupPhone: cleanPhone(section.backupPhone),
-        deliveryAddress: oneLine(section.deliveryAddress),
-      })
+      return ok(cleanContact(section))
     case 'optional':
       return cleanOptional(section)
     case 'consents':

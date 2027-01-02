@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { mdiCheckCircleOutline, mdiFileDocumentOutline } from '@mdi/js'
 import { fieldError, validationFailure } from '~/core/errors/failures'
-import { useFailureFeedback } from '~/core/feedback/use-failure-feedback'
 import { useServerFieldErrors } from '~/core/feedback/use-server-field-errors'
 import { useSnackbar } from '~/core/feedback/use-snackbar'
 import { useDocumentPicker } from '~/core/files/use-document-picker'
-import { FINANCIAL_INSTITUTIONS, MAX_SCAN_ATTEMPTS, newFinancialAccount } from '~/core/registration/registration.catalog'
+import { FINANCIAL_INSTITUTIONS, newFinancialAccount } from '~/core/registration/registration.catalog'
 import { cleanAccountNumber } from '~/core/registration/registration.cleaning'
 import { institutionLabel } from '~/core/registration/registration.labels'
-import { isOcrUnavailable, isUnrecognized } from '~/core/registration/scan-errors'
 import { req } from '~/core/utils/text'
 import type { Failure } from '~/core/errors/failures'
 import type { FinancialAccount } from '~/core/registration/registration.types'
 import type { RequestStatus } from '~/core/store/run'
 
 const FIELDS = ['institutionName', 'accountNumber'] as const
-const NUMBER_CHARS = /[^A-Za-z0-9 \-.]/g
+const NUMBER_MAX = 60
 const NUMBER_PATTERN = /^[A-Z0-9]{4,40}$/
 const INSTITUTIONS: readonly string[] = FINANCIAL_INSTITUTIONS
 
@@ -23,10 +21,8 @@ type FinancialSource = {
   readonly action: string | null
   readonly status: RequestStatus
   readonly failure: Failure | null
-  readonly readAccount: FinancialAccount | null
   readonly financialAccounts: readonly FinancialAccount[]
-  readonly isLoadingFor: (action: 'addFinancial' | 'readFinancial') => boolean
-  readonly readFinancialDocument: (file: File) => Promise<void>
+  readonly isLoadingFor: (action: 'addFinancial') => boolean
   readonly addFinancialAccount: (account: FinancialAccount) => Promise<void>
   readonly uploadDocument: (
     type: 'financialProof',
@@ -40,7 +36,6 @@ const emit = defineEmits<{ done: [] }>()
 
 const { t } = useI18n()
 const snackbar = useSnackbar()
-const { showRegistrationFailure } = useFailureFeedback()
 const { pick } = useDocumentPicker()
 const { serverError, clearServerError, handleFailure } = useServerFieldErrors()
 
@@ -48,16 +43,13 @@ const form = useTemplateRef('form')
 const institution = ref<string | null>(null)
 const number = ref('')
 const proof = shallowRef<File | null>(null)
-const proofRead = ref(false)
-let attempts = 0
 let idsBefore = new Set<number>()
 
 const saving = computed(() => props.source.isLoadingFor('addFinancial'))
-const reading = computed(() => props.source.isLoadingFor('readFinancial'))
 const items = computed(() => INSTITUTIONS.map((id) => ({ value: id, title: institutionLabel(t, id) })))
 
 const onNumber = (value: string) => {
-  number.value = value.replace(NUMBER_CHARS, '').slice(0, 60)
+  number.value = value.slice(0, NUMBER_MAX)
   clearServerError('accountNumber')
 }
 
@@ -71,51 +63,8 @@ const validateNumber = (value: unknown) => {
 
 const attach = async () => {
   const file = await pick()
-  if (!file) {
-    return
-  }
-  proof.value = file
-  proofRead.value = false
-  await props.source.readFinancialDocument(file)
-}
-
-const onRead = () => {
-  if (props.source.status === 'success') {
-    const read = props.source.readAccount
-    if (!read) {
-      return
-    }
-    proofRead.value = true
-    attempts = 0
-    if (read.accountNumber !== '') {
-      number.value = read.accountNumber
-    }
-    if (institution.value === null && INSTITUTIONS.includes(read.institutionName)) {
-      institution.value = read.institutionName
-    }
-    snackbar.showSuccess(t('finReadDone'))
-    return
-  }
-  const failure = props.source.failure
-  if (!failure) {
-    return
-  }
-  if (isOcrUnavailable(failure)) {
-    snackbar.showError(t('ocrUnavailable'))
-  }
-  else if (isUnrecognized(failure)) {
-    attempts += 1
-    if (attempts < MAX_SCAN_ATTEMPTS) {
-      proof.value = null
-      snackbar.showError(t('docUnrecognizedRetry', { attempt: attempts, max: MAX_SCAN_ATTEMPTS }))
-    }
-    else {
-      snackbar.showError(t('finScanManualAfterTries'))
-    }
-  }
-  else {
-    proof.value = null
-    showRegistrationFailure(failure)
+  if (file) {
+    proof.value = file
   }
 }
 
@@ -128,7 +77,7 @@ const onSaved = () => {
     }
     emit('done')
     if (file && added) {
-      props.source.uploadDocument('financialProof', file, { financialAccountId: added.id, acceptUnreadable: !proofRead.value })
+      props.source.uploadDocument('financialProof', file, { financialAccountId: added.id, acceptUnreadable: true })
     }
     return
   }
@@ -159,10 +108,7 @@ watch(
     if (current === previous || current === 'loading') {
       return
     }
-    if (props.source.action === 'readFinancial') {
-      onRead()
-    }
-    else if (props.source.action === 'addFinancial') {
+    if (props.source.action === 'addFinancial') {
       onSaved()
     }
   },
@@ -195,12 +141,11 @@ const save = async () => {
       variant="outlined"
       color="primary"
       block
-      :disabled="reading || saving"
+      :disabled="saving"
       @click="attach"
     >
       <template #prepend>
-        <AppLoader v-if="reading" small />
-        <v-icon v-else :icon="proof === null ? mdiFileDocumentOutline : mdiCheckCircleOutline" />
+        <v-icon :icon="proof === null ? mdiFileDocumentOutline : mdiCheckCircleOutline" />
       </template>
       <span class="text-truncate">{{ proof?.name ?? $t('finAttachDocument') }}</span>
     </v-btn>
@@ -217,7 +162,7 @@ const save = async () => {
       @update:model-value="onNumber"
     />
     <div class="mt-8">
-      <AppPrimaryButton type="submit" :label="$t('save')" :loading="saving" :disabled="reading" />
+      <AppPrimaryButton type="submit" :label="$t('save')" :loading="saving" />
     </div>
   </v-form>
 </template>

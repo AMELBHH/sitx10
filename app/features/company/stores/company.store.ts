@@ -3,6 +3,7 @@ import { useApi } from '~/core/api/use-api'
 import type { FinancialAccount } from '~/core/registration/registration.types'
 import { useRequestState } from '~/core/store/run'
 import type { Result } from '~/core/utils/result'
+import type { User } from '~/features/auth/types/auth.types'
 import { hasSaved, withoutImage } from '~/features/company/company.access'
 import { IDENTITY_DOCUMENTS } from '~/features/company/company.catalog'
 import { createCompanyService } from '~/features/company/services/company.service'
@@ -27,6 +28,7 @@ import { createSaveCompanySectionUseCase } from '~/features/company/usecases/sav
 import { createSubmitCompanyUseCase } from '~/features/company/usecases/submit-company.usecase'
 import { createUploadCompanyDocumentUseCase } from '~/features/company/usecases/upload-company-document.usecase'
 import { createUploadCompanyPhotoUseCase } from '~/features/company/usecases/upload-company-photo.usecase'
+import { NATIONAL_ID_LENGTH } from '~/features/influencer-registration/registration.catalog'
 
 const replaces = (added: CompanyDocument, old: CompanyDocument) => {
   if (added.type === 'license' || added.type === 'other') {
@@ -55,6 +57,7 @@ export const useCompanyStore = defineStore('company', () => {
   const target = ref<unknown>(null)
   const loaded = ref(false)
   const profile = shallowRef<CompanyProfile | null>(null)
+  const account = shallowRef<User | null>(null)
   const documents = shallowRef<readonly CompanyDocument[]>([])
   const financialAccounts = shallowRef<readonly FinancialAccount[]>([])
   const readAccount = shallowRef<FinancialAccount | null>(null)
@@ -87,7 +90,7 @@ export const useCompanyStore = defineStore('company', () => {
       return 'type'
     }
     const { personal, business, presence, contact } = current
-    if (!hasIdentity.value || personal.firstName === '' || personal.idNumber === '' || personal.role === '') {
+    if (!hasIdentity.value || personal.firstName === '' || personal.nationalId.length !== NATIONAL_ID_LENGTH || personal.role === '') {
       return 'personal'
     }
     const named = current.businessType === 'registeredBusiness' ? business.companyName !== '' : business.accountName !== ''
@@ -97,7 +100,11 @@ export const useCompanyStore = defineStore('company', () => {
     if (presence.activityAreas.length === 0 || current.profileImageUrl === null) {
       return 'presence'
     }
-    if (contact.phone === '') {
+    const contactDone = contact.phone !== ''
+      && contact.officialEmail !== ''
+      && contact.accountPhoneWhatsapp !== null
+      && contact.phoneWhatsapp !== null
+    if (!contactDone) {
       return 'contact'
     }
     return financialComplete.value ? 'review' : 'finish'
@@ -126,6 +133,7 @@ export const useCompanyStore = defineStore('company', () => {
     target.value = null
     loaded.value = false
     profile.value = null
+    account.value = null
     documents.value = []
     financialAccounts.value = []
     readAccount.value = null
@@ -135,7 +143,16 @@ export const useCompanyStore = defineStore('company', () => {
   }
 
   const load = () =>
-    save('load', () => service.load(), (bundle) => {
+    save('load', async () => {
+      const result = await service.load()
+      if (result.ok && account.value === null) {
+        const user = await service.currentUser()
+        if (user.ok) {
+          account.value = user.value
+        }
+      }
+      return result
+    }, (bundle) => {
       loaded.value = true
       profile.value = bundle.profile
       documents.value = bundle.documents
@@ -317,6 +334,7 @@ export const useCompanyStore = defineStore('company', () => {
     didFail,
     loaded,
     profile,
+    account,
     documents,
     financialAccounts,
     readAccount,

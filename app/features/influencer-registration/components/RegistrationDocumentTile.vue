@@ -4,7 +4,6 @@ import { useSnackbar } from '~/core/feedback/use-snackbar'
 import { useDocumentPicker } from '~/core/files/use-document-picker'
 import { MAX_SCAN_ATTEMPTS } from '~/core/registration/registration.catalog'
 import { isUnrecognized } from '~/core/registration/scan-errors'
-import { useManualReview } from '~/core/registration/use-manual-review'
 import { req } from '~/core/utils/text'
 import { DOCUMENT_LABELS } from '~/features/influencer-registration/registration.labels'
 import { useRegistrationStore } from '~/features/influencer-registration/stores/registration.store'
@@ -28,7 +27,6 @@ const registration = useRegistrationStore()
 const { t } = useI18n()
 const snackbar = useSnackbar()
 const { pick } = useDocumentPicker()
-const confirmManualReview = useManualReview()
 
 let attempts = 0
 let lastFile: File | null = null
@@ -70,7 +68,7 @@ const upload = async () => {
 
 watch(
   () => registration.status,
-  async (current, previous) => {
+  (current, previous) => {
     if (
       registration.action !== 'uploadDocument'
       || registration.target !== props.slotKey
@@ -92,8 +90,9 @@ watch(
       snackbar.showError(t('docUnrecognizedRetry', { attempt: attempts, max: MAX_SCAN_ATTEMPTS }))
       return
     }
-    if (lastFile && (await confirmManualReview())) {
-      attempts = 0
+    attempts = 0
+    if (lastFile) {
+      snackbar.showInfo(t('docAcceptedAfterTries'))
       emit('upload', lastFile, true)
     }
   },

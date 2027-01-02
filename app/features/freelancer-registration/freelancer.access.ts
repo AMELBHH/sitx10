@@ -30,7 +30,7 @@ export const countriesBalanced = (scope: Pick<ScopeInfo, 'countries'>) =>
 export const isScopeComplete = (scope: ScopeInfo) =>
   (scope.remote || scope.countries.length > 0) && countriesBalanced(scope) && scope.bio !== ''
 
-export const isContactComplete = (contact: ContactInfo) => contact.phone !== '' && contact.email !== ''
+export const isContactComplete = (contact: ContactInfo) => contact.phone !== '' && contact.email !== '' && contact.phoneWhatsapp !== null
 
 export const isFreelancerEditable = (registration: FreelancerRegistration) =>
   registration.status === 'draft' || registration.status === 'needsChanges'

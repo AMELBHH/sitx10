@@ -120,6 +120,29 @@ describe('registration data', () => {
     expect(hasSaved(registration, registration.contact)).toBe(true)
   })
 
+  it('takes the WhatsApp number from the WhatsApp answers', () => {
+    const contact = {
+      kind: 'contact',
+      phone: '0661 23 45 67',
+      phoneWhatsapp: false,
+      whatsapp: '0661234567',
+      email: ' Me@X10.dz ',
+      managerPhone: '0770 11 22 33',
+      managerPhoneWhatsapp: true,
+      managerEmail: ' Agent@Mail.DZ ',
+      backupPhone: '',
+      deliveryAddress: '',
+    } as const
+
+    expect(cleanRegistrationSection(contact)).toMatchObject({
+      ok: true,
+      value: { phone: '0661234567', whatsapp: '0770112233', managerPhone: '0770112233', managerEmail: 'agent@mail.dz' },
+    })
+    expect(cleanRegistrationSection({ ...contact, phoneWhatsapp: true })).toMatchObject({ value: { whatsapp: '0661234567' } })
+    expect(cleanRegistrationSection({ ...contact, managerPhoneWhatsapp: false })).toMatchObject({ value: { whatsapp: '' } })
+    expect(sectionPayload({ ...contact, whatsapp: '' })).toMatchObject({ phoneWhatsapp: false, managerPhoneWhatsapp: true })
+  })
+
   it('routes by status and flags thin accounts', () => {
     const registration = registrationSchema.parse(registrationJson())
     expect(registrationDestinationFor(null)).toBe('/influencer-registration/form')

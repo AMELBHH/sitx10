@@ -39,6 +39,8 @@ export const jsonStrings = z
 
 export const jsonBool = z.unknown().optional().transform((value) => value === true)
 
+export const jsonMaybeBool = z.unknown().optional().transform((value) => (typeof value === 'boolean' ? value : null))
+
 export const jsonOptionalInt = z
   .unknown()
   .optional()

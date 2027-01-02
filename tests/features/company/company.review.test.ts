@@ -27,6 +27,12 @@ describe('missingFrom', () => {
     ])
   })
 
+  it('sends a missing national ID back to the personal step', () => {
+    expect(missingFrom(t, validationFailure({ nationalId: ['required'] }))).toEqual([
+      { label: 'companyStepPersonal', step: 'personal' },
+    ])
+  })
+
   it('returns nothing for other failures', () => {
     expect(missingFrom(t, networkFailure())).toEqual([])
     expect(missingFrom(t, validationFailure({ unknown: ['x'] }))).toEqual([])

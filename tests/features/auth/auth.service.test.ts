@@ -61,7 +61,6 @@ describe('auth service', () => {
   it('fails when the response shape is wrong', async () => {
     const { api } = fakeApi(() => ({ nothing: true }))
     const result = await createAuthService(api, memoryTokens()).register({
-      fullName: 'a',
       email: 'b',
       phone: 'c',
       password: 'd',
@@ -77,9 +76,9 @@ describe('auth use cases', () => {
     const register = createRegisterUseCase(createAuthService(api, memoryTokens()))
 
     await expect(
-      register({ fullName: '  Amal ', email: ' a@b.dz ', phone: '055 12-34 (567)', password: ' p ' }),
+      register({ email: ' a@b.dz ', phone: '055 12-34 (567)', password: ' p ' }),
     ).resolves.toEqual({ ok: true, value: 't1' })
-    expect(calls[0]?.body).toEqual({ fullName: 'Amal', email: 'a@b.dz', phone: '0551234567', password: ' p ' })
+    expect(calls[0]?.body).toEqual({ email: 'a@b.dz', phone: '0551234567', password: ' p ' })
   })
 
   it('refuses roles that cannot be chosen at registration', async () => {

@@ -3,6 +3,9 @@ import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '~/core/api/api-client'
 import { ApiEndpoints } from '~/core/api/endpoints'
+import { useSnackbar } from '~/core/feedback/use-snackbar'
+import { useDocumentPicker } from '~/core/files/use-document-picker'
+import AppItemCard from '~/components/form/AppItemCard.vue'
 import AppRankedPicker from '~/components/form/AppRankedPicker.vue'
 import RegistrationStepHeader from '~/features/influencer-registration/components/RegistrationStepHeader.vue'
 import AccountsStep from '~/features/influencer-registration/components/steps/AccountsStep.vue'
@@ -92,6 +95,50 @@ describe('personal step', () => {
   })
 })
 
+describe('identity document tries', () => {
+  it('keeps the last document after three unreadable tries without asking', async () => {
+    const sent: FormData[] = []
+    const { store } = await load((call) => {
+      if (call.method === 'POST' && call.path === ApiEndpoints.registrations) {
+        return registrationJson({ firstName: '', nationalId: '' })
+      }
+      if (call.method === 'POST' && call.path === ApiEndpoints.documents(5)) {
+        const body = call.body as FormData
+        sent.push(body)
+        if (body.get('acceptUnreadable') !== 'true') {
+          throw fetchError(400, apiErrorBody('document_unrecognized', 'unreadable'))
+        }
+        return { id: 9, type: 'identityFront', checkStatus: 'needsManualReview' }
+      }
+      return undefined
+    })
+    const wrapper = await mountSuspended(PersonalStep)
+    const t = wrapper.vm.$t
+    const picker = useDocumentPicker()
+    const uploaded = (count: number) =>
+      vi.waitFor(
+        () => {
+          if (sent.length < count || store.isLoading) {
+            throw new Error('still uploading')
+          }
+        },
+        { timeout: 20_000 },
+      )
+    for (const [index, name] of ['one.jpg', 'two.jpg', 'three.jpg'].entries()) {
+      await wrapper.findComponent(AppItemCard).trigger('click')
+      picker.finish(new File([new Uint8Array(4)], name))
+      await uploaded(index + 1)
+      await flushPromises()
+    }
+    await uploaded(4)
+
+    expect(sent.map((body) => body.get('acceptUnreadable'))).toEqual([null, null, null, 'true'])
+    expect((sent.at(-1)?.get('file') as File).name).toBe('three.jpg')
+    expect(store.documentOf('identityFront')).not.toBeNull()
+    expect(useSnackbar().current.value?.text).toBe(t('docAcceptedAfterTries'))
+  })
+})
+
 describe('profile step', () => {
   it('saves categories, levels and address order', async () => {
     const { store, calls } = await load((call) => {
@@ -160,7 +207,17 @@ const withRegistration = (extra: (call: Call) => unknown = () => undefined) => (
     return answer
   }
   if (call.method === 'GET' && call.path === ApiEndpoints.registrations) {
-    return [registrationJson({ phone: '', whatsapp: '', email: '' })]
+    return [
+      registrationJson({
+        phone: '',
+        phoneWhatsapp: null,
+        whatsapp: '',
+        email: '',
+        managerPhone: '',
+        managerPhoneWhatsapp: null,
+        managerEmail: '',
+      }),
+    ]
   }
   if (call.method === 'GET' && call.path === ApiEndpoints.me) {
     return { id: 9, email: 'me@x10.dz', phone: '0661234567' }
@@ -168,15 +225,66 @@ const withRegistration = (extra: (call: Call) => unknown = () => undefined) => (
   return undefined
 }
 
+const locked = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) =>
+  wrapper.findAll('input').filter((input) => (input.element as HTMLInputElement).readOnly)
+
+const editable = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) =>
+  wrapper.findAll('input').filter((input) => !(input.element as HTMLInputElement).readOnly)
+
+const choices = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, label: string) =>
+  wrapper.findAll('button').filter((item) => item.text() === label)
+
 describe('contact step', () => {
-  it('fills phone, whatsapp and email from the account', async () => {
+  it('shows the account phone and email without letting them change', async () => {
     const { store } = await load(withRegistration())
     store.goTo('contact')
     const wrapper = await mountSuspended(ContactStep)
-    const values = wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value)
+    const t = wrapper.vm.$t
 
-    expect(values.filter((value) => value === '0661234567')).toHaveLength(2)
-    expect(values).toContain('me@x10.dz')
+    expect(locked(wrapper).map((input) => (input.element as HTMLInputElement).value)).toEqual(['0661234567', 'me@x10.dz'])
+    expect(wrapper.text()).toContain(t('regRegistrantContactTitle'))
+    expect(wrapper.text()).toContain(t('regManagerContactTitle'))
+    expect(wrapper.text()).toContain(t('regOptionalContactTitle'))
+  })
+
+  it('asks whether each phone has WhatsApp before saving', async () => {
+    const { store, calls } = await load(withRegistration())
+    store.goTo('contact')
+    const wrapper = await mountSuspended(ContactStep)
+    await editable(wrapper)[0]!.setValue('0770112233')
+    await editable(wrapper)[1]!.setValue('agent@mail.dz')
+    await button(wrapper, wrapper.vm.$t('saveAndContinue')).trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(wrapper.vm.$t('whatsappChoiceRequired'))
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
+  })
+
+  it('saves the business management contact with the WhatsApp answers', async () => {
+    const { store, calls } = await load(withRegistration((call) => (call.method === 'PATCH' ? registrationJson() : undefined)))
+    store.goTo('contact')
+    const wrapper = await mountSuspended(ContactStep)
+    const t = wrapper.vm.$t
+    await choices(wrapper, t('yes'))[0]!.trigger('click')
+    await choices(wrapper, t('no'))[1]!.trigger('click')
+    await editable(wrapper)[0]!.setValue('0770 11 22 33')
+    await editable(wrapper)[1]!.setValue(' Agent@Mail.DZ ')
+    await button(wrapper, t('saveAndContinue')).trigger('click')
+    await flushPromises()
+
+    expect(calls.at(-1)).toMatchObject({
+      method: 'PATCH',
+      body: {
+        phone: '0661234567',
+        phoneWhatsapp: true,
+        whatsapp: '0661234567',
+        email: 'me@x10.dz',
+        managerPhone: '0770112233',
+        managerPhoneWhatsapp: false,
+        managerEmail: 'agent@mail.dz',
+      },
+    })
+    expect(store.step).toBe('accounts')
   })
 })
 

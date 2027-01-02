@@ -113,8 +113,9 @@ const buildSections = (current: FreelancerRegistration): Section[] => {
       title: t('regStepContact'),
       rows: [
         [t('flPhone'), ltr(contact.phone)],
-        [t('flBackupPhone'), contact.backupPhone === '' ? '' : ltr(contact.backupPhone)],
+        [t('regPhoneWhatsapp'), answer(contact.phoneWhatsapp)],
         [t('email'), ltr(contact.email)],
+        [t('flBackupPhone'), contact.backupPhone === '' ? '' : ltr(contact.backupPhone)],
         ...SOCIAL_LINK_PLATFORMS.flatMap((platform) => {
           const url = contact.socialLinks[platform]
           return url ? [[SOCIAL_LINK_LABELS[platform], ltr(url)] as const] : []

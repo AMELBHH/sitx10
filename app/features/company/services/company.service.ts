@@ -6,6 +6,8 @@ import { financialAccountSchema, institutionAccountSchema, listOf } from '~/core
 import type { FinancialAccount } from '~/core/registration/registration.types'
 import { guard } from '~/core/utils/result'
 import type { Result } from '~/core/utils/result'
+import { userSchema } from '~/features/auth/services/auth.schemas'
+import type { User } from '~/features/auth/types/auth.types'
 import {
   companyDocumentSchema,
   companyProfileSchema,
@@ -67,6 +69,8 @@ export const createCompanyService = (api: ApiClient) => {
         const financialAccounts = listOf(financialAccountSchema).parse(await api.get(ApiEndpoints.companyFinancialAccounts))
         return { profile: current, documents, financialAccounts }
       }),
+
+    currentUser: (): Promise<Result<User>> => guard(async () => userSchema.parse(await api.get(ApiEndpoints.me))),
 
     details: (): Promise<Result<CompanyDetails>> =>
       guard(async () => ({

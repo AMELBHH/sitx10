@@ -3,7 +3,7 @@ export const companyProfileJson = (overrides: Record<string, unknown> = {}) => (
   businessType: 'registeredBusiness',
   firstName: 'Amal',
   lastName: 'Test',
-  idNumber: 'ID1',
+  nationalId: '100020003000400050',
   role: 'companyOwner',
   companyName: 'X10',
   wilaya: '16',

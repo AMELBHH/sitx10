@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { jsonDate, jsonDouble, jsonEnum, jsonInt, jsonString } from '~/core/utils/schema'
+import { jsonDate, jsonDouble, jsonEnum, jsonInt, jsonMaybeBool, jsonString } from '~/core/utils/schema'
 import { appendPage, hasMore, paginated } from '~/core/utils/pagination'
 
 describe('json helpers', () => {
@@ -13,6 +13,14 @@ describe('json helpers', () => {
     expect(jsonDate.parse('2026-10-28')).toBeInstanceOf(Date)
     expect(jsonDate.parse('nope')).toBeNull()
     expect(jsonEnum(['a', 'b', 'unknown'], 'unknown').parse('c')).toBe('unknown')
+  })
+
+  it('keep an unanswered yes or no as null', () => {
+    expect(jsonMaybeBool.parse(true)).toBe(true)
+    expect(jsonMaybeBool.parse(false)).toBe(false)
+    expect(jsonMaybeBool.parse(null)).toBeNull()
+    expect(jsonMaybeBool.parse(undefined)).toBeNull()
+    expect(jsonMaybeBool.parse('yes')).toBeNull()
   })
 
   it('accept missing keys', () => {

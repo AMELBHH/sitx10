@@ -47,7 +47,7 @@ export type CompanyPersonal = {
   readonly kind: 'personal'
   readonly firstName: string
   readonly lastName: string
-  readonly idNumber: string
+  readonly nationalId: string
   readonly birthDate: Date | null
   readonly role: string
   readonly roleOther: string
@@ -85,7 +85,9 @@ export type CompanyPresence = {
 
 export type CompanyContact = {
   readonly kind: 'contact'
+  readonly accountPhoneWhatsapp: boolean | null
   readonly phone: string
+  readonly phoneWhatsapp: boolean | null
   readonly whatsapp: string
   readonly phone2: string
   readonly email: string

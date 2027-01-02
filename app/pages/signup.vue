@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mdiAccountOutline, mdiEmailOutline, mdiPhoneOutline } from '@mdi/js'
+import { mdiEmailOutline, mdiPhoneOutline } from '@mdi/js'
 import { useServerFieldErrors } from '~/core/feedback/use-server-field-errors'
 import { useCanGoBack } from '~/core/navigation/use-can-go-back'
 import { useRules } from '~/core/validation/rules'
@@ -13,7 +13,7 @@ import { useAuthStore } from '~/features/auth/stores/auth.store'
 
 definePageMeta({ public: true })
 
-const FIELDS = ['fullName', 'email', 'phone', 'password'] as const
+const FIELDS = ['email', 'phone', 'password'] as const
 
 const auth = useAuthStore()
 const rules = useRules()
@@ -22,7 +22,6 @@ const canGoBack = useCanGoBack()
 const { serverError, clearServerError, handleFailure } = useServerFieldErrors()
 
 const form = useTemplateRef('form')
-const fullName = ref('')
 const email = ref('')
 const phone = ref('')
 const password = ref('')
@@ -33,7 +32,7 @@ const submit = async () => {
   if (!result?.valid) {
     return
   }
-  await auth.register({ fullName: fullName.value, email: email.value, phone: phone.value, password: password.value })
+  await auth.register({ email: email.value, phone: phone.value, password: password.value })
 }
 
 const goToLogin = () => {
@@ -60,21 +59,8 @@ useAuthListener(['register'], () => {
     <v-form ref="form" class="x10-form-motion" validate-on="submit" @submit.prevent="submit">
       <AuthHeader :title="$t('signupTitle')" :subtitle="$t('signupSubtitle')" />
       <v-text-field
-        v-model="fullName"
-        class="mt-8"
-        :label="$t('username')"
-        :placeholder="$t('fullNameHint')"
-        :prepend-inner-icon="mdiAccountOutline"
-        :rules="[rules.fullName]"
-        :error-messages="serverError('fullName') ?? undefined"
-        :disabled="isLoading"
-        autocomplete="name"
-        autocapitalize="words"
-        @update:model-value="clearServerError('fullName')"
-      />
-      <v-text-field
         v-model="email"
-        class="mt-5 x10-ltr"
+        class="mt-8 x10-ltr"
         type="email"
         :label="$t('email')"
         placeholder="email@example.com"

@@ -4,7 +4,7 @@ import { scannedFieldsSchema } from '~/core/registration/registration.schemas'
 import { DOCUMENT_CHECKS, SOCIAL_PLATFORMS } from '~/core/registration/registration.types'
 import type { SocialPlatform } from '~/core/registration/registration.types'
 import type { PhylloSession } from '~/core/social/phyllo-connect'
-import { jsonBool, jsonDate, jsonEnum, jsonInt, jsonOptionalInt, jsonString, jsonStrings } from '~/core/utils/schema'
+import { jsonBool, jsonDate, jsonEnum, jsonInt, jsonMaybeBool, jsonOptionalInt, jsonString, jsonStrings } from '~/core/utils/schema'
 import { emptyAudience } from '~/features/influencer-registration/registration.catalog'
 import {
   DOCUMENT_TYPES,
@@ -116,8 +116,12 @@ export const registrationSchema = z
     contentLanguages,
     addressLanguages: jsonStrings,
     phone: jsonString,
+    phoneWhatsapp: jsonMaybeBool,
     whatsapp: jsonString,
     email: jsonString,
+    managerPhone: jsonString,
+    managerPhoneWhatsapp: jsonMaybeBool,
+    managerEmail: jsonString,
     backupPhone: jsonString,
     deliveryAddress: jsonString,
     bio: jsonString,
@@ -155,8 +159,12 @@ export const registrationSchema = z
       contact: {
         kind: 'contact',
         phone: json.phone,
+        phoneWhatsapp: json.phoneWhatsapp,
         whatsapp: json.whatsapp,
         email: json.email,
+        managerPhone: json.managerPhone,
+        managerPhoneWhatsapp: json.managerPhoneWhatsapp,
+        managerEmail: json.managerEmail,
         backupPhone: json.backupPhone,
         deliveryAddress: json.deliveryAddress,
       },

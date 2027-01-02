@@ -49,8 +49,12 @@ export const sectionPayload = (section: RegistrationSection): Record<string, unk
     case 'contact':
       return {
         phone: section.phone,
+        phoneWhatsapp: section.phoneWhatsapp,
         whatsapp: section.whatsapp,
         email: section.email,
+        managerPhone: section.managerPhone,
+        managerPhoneWhatsapp: section.managerPhoneWhatsapp,
+        managerEmail: section.managerEmail,
         backupPhone: section.backupPhone,
         deliveryAddress: section.deliveryAddress,
       }

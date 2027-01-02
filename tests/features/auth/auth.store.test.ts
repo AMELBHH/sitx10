@@ -63,7 +63,7 @@ describe('auth store', () => {
 
   it('keeps the registration token and starts the resend cooldown', async () => {
     const { store } = prepare(() => ({ registrationToken: 't1' }))
-    await store.register({ fullName: 'Amal', email: 'a@b.dz', phone: '0551 23 45 67', password: 'secret12' })
+    await store.register({ email: 'a@b.dz', phone: '0551 23 45 67', password: 'secret12' })
 
     expect(store.registrationToken).toBe('t1')
     expect(store.registrationPhone).toBe('0551234567')
@@ -78,7 +78,7 @@ describe('auth store', () => {
       }
       return { registrationToken: 't1' }
     })
-    await store.register({ fullName: 'Amal', email: 'a@b.dz', phone: '0551234567', password: 'secret12' })
+    await store.register({ email: 'a@b.dz', phone: '0551234567', password: 'secret12' })
     await store.resendOtp()
 
     expect(store.status).toBe('failure')

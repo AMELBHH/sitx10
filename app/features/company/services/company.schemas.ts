@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { VERIFICATION_STATUSES } from '~/core/enums/verification-status'
 import { scannedFieldsSchema } from '~/core/registration/registration.schemas'
 import { DOCUMENT_CHECKS, SOCIAL_PLATFORMS } from '~/core/registration/registration.types'
-import { jsonBool, jsonDate, jsonEnum, jsonOptionalInt, jsonString, jsonStrings, jsonText } from '~/core/utils/schema'
+import { jsonBool, jsonDate, jsonEnum, jsonMaybeBool, jsonOptionalInt, jsonString, jsonStrings, jsonText } from '~/core/utils/schema'
 import {
   ACCOUNT_NAME_SOURCES,
   BUSINESS_TYPES,
@@ -35,7 +35,7 @@ export const companyProfileSchema = z
     businessType,
     firstName: jsonString,
     lastName: jsonString,
-    idNumber: jsonString,
+    nationalId: jsonString,
     birthDate: jsonDate,
     role: jsonString,
     roleOther: jsonString,
@@ -56,7 +56,9 @@ export const companyProfileSchema = z
       .unknown()
       .optional()
       .transform((value) => (Array.isArray(value) ? value.filter(isRecord).map((page) => marketingPageSchema.parse(page)) : [])),
+    accountPhoneWhatsapp: jsonMaybeBool,
     phone: jsonString,
+    phoneWhatsapp: jsonMaybeBool,
     whatsapp: jsonString,
     phone2: jsonString,
     email: jsonString,
@@ -77,7 +79,7 @@ export const companyProfileSchema = z
         kind: 'personal',
         firstName: json.firstName,
         lastName: json.lastName,
-        idNumber: json.idNumber,
+        nationalId: json.nationalId,
         birthDate: json.birthDate,
         role: json.role,
         roleOther: json.roleOther,
@@ -104,7 +106,9 @@ export const companyProfileSchema = z
       },
       contact: {
         kind: 'contact',
+        accountPhoneWhatsapp: json.accountPhoneWhatsapp,
         phone: json.phone,
+        phoneWhatsapp: json.phoneWhatsapp,
         whatsapp: json.whatsapp,
         phone2: json.phone2,
         email: json.email,

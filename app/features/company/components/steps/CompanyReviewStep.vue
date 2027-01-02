@@ -27,6 +27,7 @@ const missing = shallowRef<readonly MissingItem[]>([])
 const allAccepted = computed(() => acceptedPrivacy.value && acceptedTerms.value)
 
 const code = (value: string) => (value === '' ? '' : ltr(value))
+const answer = (value: boolean | null) => (value === null ? '' : t(value ? 'yes' : 'no'))
 const docs = (types: readonly CompanyDocumentType[]) =>
   companyDocumentList(t, types.filter((type) => company.documentOf(type) !== null))
 const formatDate = (date: Date) => new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'short', day: 'numeric' }).format(date)
@@ -53,7 +54,7 @@ const buildSections = (profile: CompanyProfile): Section[] => {
       rows: [
         [t('firstName'), personal.firstName],
         [t('lastName'), personal.lastName],
-        [t('regIdNumber'), code(personal.idNumber)],
+        [t('regNationalId'), code(personal.nationalId)],
         [t('dateOfBirth'), personal.birthDate === null ? '' : formatDate(personal.birthDate)],
         [t('companyRoleTitle'), roleText(personal.role, personal.roleOther)],
         [t('regIdentityDocument'), docs(IDENTITY_DOCUMENTS)],
@@ -106,11 +107,13 @@ const buildSections = (profile: CompanyProfile): Section[] => {
       step: 'contact',
       title: t('companyStepContact'),
       rows: [
-        [t('officialPhone'), code(contact.phone)],
-        [t('companyWhatsappOptional'), code(contact.whatsapp)],
-        ...(registered ? [[t('companyPhone2'), code(contact.phone2)] as const] : []),
+        [t('companyAccountPhone'), code(company.account?.phone ?? '')],
+        [t('companyAccountPhoneWhatsapp'), answer(contact.accountPhoneWhatsapp)],
         [t('email'), code(contact.email)],
-        [t('companyOfficialEmail'), code(contact.officialEmail)],
+        [t('companyPhone'), code(contact.phone)],
+        [t('companyPhoneWhatsapp'), answer(contact.phoneWhatsapp)],
+        [t('companyEmail'), code(contact.officialEmail)],
+        ...(registered ? [[t('companyPhone2'), code(contact.phone2)] as const] : []),
       ],
     },
     {

@@ -5,7 +5,6 @@ import { useSnackbar } from '~/core/feedback/use-snackbar'
 import { useDocumentPicker } from '~/core/files/use-document-picker'
 import { MAX_SCAN_ATTEMPTS } from '~/core/registration/registration.catalog'
 import { isUnrecognized } from '~/core/registration/scan-errors'
-import { useManualReview } from '~/core/registration/use-manual-review'
 import { companyDocumentColor, companyDocumentLabel, companyDocumentStatus } from '~/features/company/company.documents'
 import { useCompanyStore } from '~/features/company/stores/company.store'
 import type { CompanyDocument, CompanyDocumentType } from '~/features/company/types/company.types'
@@ -27,7 +26,6 @@ const { t } = useI18n()
 const snackbar = useSnackbar()
 const { showRegistrationFailure } = useFailureFeedback()
 const { pick } = useDocumentPicker()
-const confirmManualReview = useManualReview()
 
 let attempts = 0
 let lastFile: File | null = null
@@ -52,7 +50,7 @@ const upload = async () => {
 
 watch(
   () => company.status,
-  async (current, previous) => {
+  (current, previous) => {
     if (company.action !== 'uploadDocument' || company.target !== props.slotKey || current === previous || current === 'loading') {
       return
     }
@@ -73,8 +71,9 @@ watch(
       snackbar.showError(t('docUnrecognizedRetry', { attempt: attempts, max: MAX_SCAN_ATTEMPTS }))
       return
     }
-    if (lastFile && (await confirmManualReview())) {
-      attempts = 0
+    attempts = 0
+    if (lastFile) {
+      snackbar.showInfo(t('docAcceptedAfterTries'))
       emit('upload', lastFile, true)
     }
   },

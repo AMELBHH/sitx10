@@ -90,11 +90,12 @@ describe('freelancer registration data', () => {
     const contact = cleanFreelancerSection({
       kind: 'contact',
       phone: '0550 00 00 00',
+      phoneWhatsapp: true,
       backupPhone: '',
       email: ' a@b.dz ',
       socialLinks: { youtube: ' https://youtube.com/@me ', linkedin: '  ' },
     })
-    expect(contact.ok && contact.value).toMatchObject({ phone: '0550000000', email: 'a@b.dz', socialLinks: { youtube: 'https://youtube.com/@me' } })
+    expect(contact.ok && contact.value).toMatchObject({ phone: '0550000000', phoneWhatsapp: true, email: 'a@b.dz', socialLinks: { youtube: 'https://youtube.com/@me' } })
   })
 
   it('keeps the headquarters only with a legal document', () => {
